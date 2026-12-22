@@ -1,0 +1,45 @@
+<div id="termsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+  <div class="modal-card">
+    <header>
+      <h3 id="termsTitle">Términos y condiciones</h3>
+    </header>
+    <div class="body">
+      <p>
+        Esta interfaz es una réplica visual del canal público de pago de recibos. No procesa pagos,
+        no conecta con PSE y no solicita claves bancarias.
+      </p>
+      <p>
+        El reglamento oficial del servicio de internet transaccional y pago electrónico del Banco
+        Caja Social se consulta en
+        <a href="https://www.mipagoamigo.com/MPA_WebSite/ServicePayments" target="_blank" rel="noreferrer">
+          www.mipagoamigo.com
+        </a>.
+      </p>
+    </div>
+    <footer>
+      <button type="button" class="modal-close" data-close-terms>Cerrar</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById("termsModal");
+  const openers = document.querySelectorAll("[data-open-terms]");
+  const closer = document.querySelector("[data-close-terms]");
+
+  function openModal() {
+    modal?.classList.add("is-open");
+  }
+  function closeModal() {
+    modal?.classList.remove("is-open");
+  }
+
+  openers.forEach((el) => el.addEventListener("click", (event) => {
+    event.preventDefault();
+    openModal();
+  }));
+  closer?.addEventListener("click", closeModal);
+  modal?.addEventListener("click", (event) => {
+    if (event.target === modal) closeModal();
+  });
+</script>

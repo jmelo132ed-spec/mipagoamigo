@@ -1,0 +1,61 @@
+---
+import { siteCopy } from "../data/mockData";
+---
+
+<footer id="idFooter" class="footer-mpa">
+  <div class="footer-mpa-top">
+    <div class="footer-col footer-brand">
+      <span>{siteCopy.portalOf}</span>
+      <img src="/images/logo-banco.svg" alt="Banco Caja Social y Fundación Grupo Social" />
+    </div>
+    <div class="footer-col footer-link-col">
+      <img src="/images/icons/linea.png" alt="" />
+      <div class="copy">
+        <span class="title">{siteCopy.lineaTitle}</span>
+        <span class="line">{siteCopy.lineaBogota}</span>
+        <span class="line">{siteCopy.lineaNacional}</span>
+        <span class="line">{siteCopy.lineaCel}</span>
+      </div>
+    </div>
+    <div class="footer-col footer-link-col">
+      <img src="/images/icons/contacto.png" alt="" />
+      <div class="copy">
+        <span class="title">
+          <a href="https://www.bancocajasocial.com/canales/contactenos/" target="_blank" rel="noreferrer">
+            {siteCopy.contact}
+          </a>
+        </span>
+      </div>
+    </div>
+    <div class="footer-col footer-link-col">
+      <img src="/images/icons/canales.png" alt="" />
+      <div class="copy">
+        <span class="title">
+          <a
+            href="https://www.bancocajasocial.com/portalserver/bcs-public/contactenos-banco-caja-social/buscador-canales-atencion"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {siteCopy.channels}
+          </a>
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>
+      {siteCopy.copyright}
+      <span> | </span>
+      <a href="#terminos" data-open-terms>{siteCopy.terms}</a>
+      <span> | </span>
+      <a
+        href="https://www.bancocajasocial.com/portalserver/bcs-public/informacion-interes/servicio-atencion-al-consumidor-financiero/defensor-del-consumidor-financiero"
+        target="_blank"
+        rel="noreferrer"
+      >
+        {siteCopy.defender}
+      </a>
+    </div>
+    <span>{siteCopy.browsers}</span>
+  </div>
+</footer>

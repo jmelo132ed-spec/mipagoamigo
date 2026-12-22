@@ -1,0 +1,45 @@
+---
+import { siteCopy } from "../data/mockData";
+---
+
+<button type="button" class="chat-btn" data-open-chat aria-label="Línea Amiga">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path
+      d="M12 3a9 9 0 0 0-9 9 8.9 8.9 0 0 0 1.7 5.2L4 21l4-1.2A9 9 0 1 0 12 3Z"
+      stroke="#0071bb"
+      stroke-width="1.8"
+    />
+    <circle cx="8.5" cy="12" r="1" fill="#0071bb" />
+    <circle cx="12" cy="12" r="1" fill="#0071bb" />
+    <circle cx="15.5" cy="12" r="1" fill="#0071bb" />
+  </svg>
+</button>
+
+<div id="chatModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+  <div class="modal-card">
+    <header>
+      <h3 id="chatTitle">{siteCopy.lineaTitle}</h3>
+    </header>
+    <div class="body">
+      <p>{siteCopy.lineaBogota}</p>
+      <p>{siteCopy.lineaNacional}</p>
+      <p>{siteCopy.lineaCel}</p>
+    </div>
+    <footer>
+      <button type="button" class="modal-close" data-close-chat>Cerrar</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById("chatModal");
+  document.querySelector("[data-open-chat]")?.addEventListener("click", () => {
+    modal?.classList.add("is-open");
+  });
+  document.querySelector("[data-close-chat]")?.addEventListener("click", () => {
+    modal?.classList.remove("is-open");
+  });
+  modal?.addEventListener("click", (event) => {
+    if (event.target === modal) modal.classList.remove("is-open");
+  });
+</script>

@@ -1,0 +1,41 @@
+---
+import "../styles/global.css";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+import TermsModal from "../components/TermsModal.astro";
+import ChatButton from "../components/ChatButton.astro";
+
+type Props = {
+  title?: string;
+  description?: string;
+  active?: "about" | "faq" | "home";
+};
+
+const {
+  title = "MiPagoAmigo",
+  description = "Pague recibos y facturas desde casa, sin filas, a través del canal digital del Banco Caja Social.",
+  active = "home",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="site-shell">
+      <Navbar active={active} />
+      <div id="mainBody">
+        <slot />
+      </div>
+      <Footer />
+    </div>
+    <ChatButton />
+    <TermsModal />
+  </body>
+</html>

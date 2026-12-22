@@ -1,0 +1,22 @@
+---
+type Props = {
+  src: string;
+  alt: string;
+  mobileTitle?: string;
+  mobileBody?: string;
+};
+
+const { src, alt, mobileTitle, mobileBody } = Astro.props;
+---
+
+<div class="hero">
+  <img src={src} alt={alt} class="adaptar" />
+</div>
+{
+  mobileTitle && (
+    <div class="hero-caption-mobile">
+      <h2 set:html={mobileTitle} />
+      {mobileBody && <p>{mobileBody}</p>}
+    </div>
+  )
+}

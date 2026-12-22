@@ -1,0 +1,24 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { siteCopy } from "../data/mockData";
+---
+
+<Layout title="¿Qué es mipagoamigo?" active="about">
+  <div class="hero hero-about">
+    <img src="/images/about-banner.jpg" alt="¿Qué es mipagoamigo?" />
+    <div class="caption">
+      <div class="caption-box">
+        <h2>¿Qué es <span>mipagoamigo</span>?</h2>
+        <p>
+          {siteCopy.aboutBody}
+          <br /><br />
+          {siteCopy.aboutBody2}
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="hero-caption-mobile">
+    <h2>¿Qué es <span>mipagoamigo</span>?</h2>
+    <p>{siteCopy.aboutBody}</p>
+  </div>
+</Layout>

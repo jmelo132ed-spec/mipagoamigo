@@ -1,0 +1,54 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { agreements } from "../../data/mockData";
+
+export function getStaticPaths() {
+  return agreements.map((item) => ({ params: { id: String(item.id) } }));
+}
+
+const { id } = Astro.params;
+const agreement = agreements.find((item) => String(item.id) === id)!;
+---
+
+<Layout title={`${agreement.name} | MiPagoAmigo`}>
+  <div class="hero">
+    <img src="/images/hero-banner.jpg" alt="" />
+  </div>
+  <section class="page-copy">
+    <h2>{agreement.name}</h2>
+    <p>{agreement.categoryName}</p>
+    <p>
+      En el portal original, este paso solicita la referencia de pago y continúa hacia PSE. Esta
+      réplica no procesa pagos ni solicita datos de cuentas o claves.
+    </p>
+    <form class="max-w-xl mt-6" onsubmit="return false;">
+      <label class="block mb-2" for="reference">{agreement.referenceLabel}</label>
+      <input
+        id="reference"
+        class="search-input w-full border-l-2"
+        maxlength="40"
+        placeholder={agreement.referenceLabel}
+      />
+      <button
+        type="button"
+        class="mt-5 bg-[#da1a35] text-white px-8 py-3 text-[17px] rounded-[4px] hover:bg-[#af0a22]"
+        data-demo-pay
+      >
+        Continuar
+      </button>
+      <p id="demoNote" class="status-msg error mt-4" hidden>
+        Esta es una réplica visual. No se debitan recursos ni se envían datos a entidades financieras.
+      </p>
+    </form>
+    <p class="mt-8">
+      <a class="categories-link" href="/">Volver a la búsqueda</a>
+    </p>
+  </section>
+</Layout>
+
+<script>
+  document.querySelector("[data-demo-pay]")?.addEventListener("click", () => {
+    const note = document.getElementById("demoNote");
+    if (note) note.hidden = false;
+  });
+</script>

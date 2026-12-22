@@ -1,0 +1,24 @@
+---
+type Props = {
+  id: number;
+  name: string;
+  icon: string;
+  iconHover: string;
+};
+
+const { id, name, icon, iconHover } = Astro.props;
+---
+
+<button
+  type="button"
+  class="category-card"
+  data-category-id={id}
+  data-category-name={name}
+>
+  <div
+    class="icon"
+    style={`background-image:url('/images/categorias/${icon}'); --icon-hover:url('/images/categorias/${iconHover}')`}
+  >
+  </div>
+  <span>{name}</span>
+</button>

@@ -1,0 +1,41 @@
+---
+import Layout from "../layouts/Layout.astro";
+import faqs from "../data/faqs.json";
+import { siteCopy } from "../data/mockData";
+---
+
+<Layout title="Preguntas frecuentes | MiPagoAmigo" active="faq">
+  <div class="hero">
+    <img src="/images/faq-banner.jpg" alt="Preguntas frecuentes" />
+  </div>
+  <div class="hero-caption-mobile">
+    <h2>Preguntas Frecuentes</h2>
+  </div>
+  <section class="page-copy">
+    <h2>Preguntas Frecuentes</h2>
+    <p>{siteCopy.faqIntro}</p>
+    <div class="mt-6">
+      {
+        faqs.map((item, index) => (
+          <article class="faq-item" data-faq>
+            <button type="button" aria-expanded={index === 0 ? "true" : "false"}>
+              {item.q}
+            </button>
+            <div class="answer">{item.a}</div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</Layout>
+
+<script>
+  document.querySelectorAll("[data-faq]").forEach((item, index) => {
+    if (index === 0) item.classList.add("is-open");
+    const button = item.querySelector("button");
+    button?.addEventListener("click", () => {
+      const open = item.classList.toggle("is-open");
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
+</script>

@@ -1,0 +1,194 @@
+---
+import { categories, siteCopy } from "../data/mockData";
+import CategoryCard from "./CategoryCard.astro";
+---
+
+<section class="search-section" aria-labelledby="payments-title">
+  <h2 id="payments-title">{siteCopy.paymentsHeading}</h2>
+  <p class="hint">{siteCopy.searchHint}</p>
+
+  <form id="searchForm" class="autocomplete" autocomplete="off">
+    <div class="search-row">
+      <button class="search-submit" type="submit" aria-label="Buscar convenio">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" stroke="white" stroke-width="2"></circle>
+          <path d="M16 16.5 20.5 21" stroke="white" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+      </button>
+      <input
+        id="searchbox"
+        class="search-input"
+        name="name"
+        maxlength="100"
+        placeholder={siteCopy.searchPlaceholder}
+        autofocus
+      />
+    </div>
+    <div id="suggest" class="suggest" role="listbox"></div>
+  </form>
+
+  <div class="categories-line" id="categoryHint">
+    <strong>{siteCopy.categoriesHint}</strong>
+    <a class="categories-link" href="#categorias" id="showCategories">{siteCopy.categoriesLink}</a>
+  </div>
+
+  <div id="activeCategory" class="categories-line" hidden>
+    <strong>Busca por </strong>
+    <span id="currentCategory" class="categories-link"></span>
+    <button type="button" id="clearCategory" class="categories-link ml-2">Limpiar</button>
+  </div>
+
+  <div id="categoryGrid" class="category-grid" hidden>
+    {
+      categories.map((category) => (
+        <CategoryCard
+          id={category.id}
+          name={category.name}
+          icon={category.icon}
+          iconHover={category.iconHover}
+        />
+      ))
+    }
+  </div>
+
+  <div id="status" class="status-msg" hidden></div>
+
+  <div id="results" class="results" hidden>
+    <h3 id="resultsTitle">Convenios encontrados</h3>
+    <ul id="resultList" class="result-list"></ul>
+  </div>
+</section>
+
+<script>
+  import { searchAgreements, suggestAgreements } from "../services/api";
+  import type { Agreement } from "../data/mockData";
+
+  const form = document.getElementById("searchForm") as HTMLFormElement;
+  const input = document.getElementById("searchbox") as HTMLInputElement;
+  const suggest = document.getElementById("suggest") as HTMLDivElement;
+  const grid = document.getElementById("categoryGrid") as HTMLDivElement;
+  const showCategories = document.getElementById("showCategories") as HTMLAnchorElement;
+  const results = document.getElementById("results") as HTMLDivElement;
+  const resultList = document.getElementById("resultList") as HTMLUListElement;
+  const resultsTitle = document.getElementById("resultsTitle") as HTMLHeadingElement;
+  const status = document.getElementById("status") as HTMLDivElement;
+  const activeCategory = document.getElementById("activeCategory") as HTMLDivElement;
+  const currentCategory = document.getElementById("currentCategory") as HTMLSpanElement;
+  const clearCategory = document.getElementById("clearCategory") as HTMLButtonElement;
+  const categoryHint = document.getElementById("categoryHint") as HTMLDivElement;
+
+  let categoryId: number | null = null;
+  let debounce: number | undefined;
+
+  function showStatus(message: string, isError = false) {
+    status.hidden = !message;
+    status.textContent = message;
+    status.classList.toggle("error", isError);
+  }
+
+  function renderResults(items: Agreement[], heading: string) {
+    results.hidden = items.length === 0;
+    resultsTitle.textContent = heading;
+    resultList.innerHTML = items
+      .map(
+        (item) => `
+        <li>
+          <a href="/convenio/${item.id}">
+            <span>${item.name}</span>
+            <span class="result-meta">${item.categoryName}</span>
+          </a>
+        </li>`,
+      )
+      .join("");
+  }
+
+  function renderSuggest(items: Agreement[]) {
+    if (!items.length || !input.value.trim()) {
+      suggest.classList.remove("is-open");
+      suggest.innerHTML = "";
+      return;
+    }
+    suggest.innerHTML = items
+      .map((item) => `<button type="button" role="option" data-name="${item.name}">${item.name}</button>`)
+      .join("");
+    suggest.classList.add("is-open");
+  }
+
+  async function runSearch(name: string) {
+    showStatus("Buscando convenios…");
+    results.hidden = true;
+    suggest.classList.remove("is-open");
+    try {
+      const items = await searchAgreements(name, categoryId);
+      if (!items.length) {
+        showStatus("No se encontraron convenios con esos criterios.", true);
+        renderResults([], "");
+        return;
+      }
+      showStatus("");
+      renderResults(items, `${items.length} convenio${items.length === 1 ? "" : "s"} encontrado${items.length === 1 ? "" : "s"}`);
+    } catch (error) {
+      showStatus(error instanceof Error ? error.message : "No se pudo completar la búsqueda.", true);
+    }
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void runSearch(input.value);
+  });
+
+  input.addEventListener("input", () => {
+    window.clearTimeout(debounce);
+    const value = input.value.trim();
+    if (value.length < 2) {
+      suggest.classList.remove("is-open");
+      return;
+    }
+    debounce = window.setTimeout(async () => {
+      try {
+        const items = await suggestAgreements(value);
+        renderSuggest(items);
+      } catch {
+        suggest.classList.remove("is-open");
+      }
+    }, 180);
+  });
+
+  suggest.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement).closest("button[data-name]") as HTMLButtonElement | null;
+    if (!button) return;
+    input.value = button.dataset.name ?? "";
+    void runSearch(input.value);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!form.contains(event.target as Node)) {
+      suggest.classList.remove("is-open");
+    }
+  });
+
+  showCategories.addEventListener("click", (event) => {
+    event.preventDefault();
+    grid.hidden = !grid.hidden;
+    grid.classList.toggle("is-open", !grid.hidden);
+  });
+
+  grid.addEventListener("click", (event) => {
+    const card = (event.target as HTMLElement).closest("[data-category-id]") as HTMLButtonElement | null;
+    if (!card) return;
+    categoryId = Number(card.dataset.categoryId);
+    currentCategory.textContent = card.dataset.categoryName ?? "";
+    activeCategory.hidden = false;
+    categoryHint.hidden = true;
+    grid.hidden = true;
+    grid.classList.remove("is-open");
+    void runSearch(input.value);
+  });
+
+  clearCategory.addEventListener("click", () => {
+    categoryId = null;
+    activeCategory.hidden = true;
+    categoryHint.hidden = false;
+    void runSearch(input.value);
+  });
+</script>

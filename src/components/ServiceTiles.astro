@@ -1,0 +1,28 @@
+---
+import { homeTiles } from "../data/mockData";
+---
+
+<section class="home-tiles" aria-label="Servicios">
+  {
+    homeTiles.map((tile) => (
+      <a
+        class="home-tile"
+        href={tile.href}
+        target={tile.external ? "_blank" : undefined}
+        rel={tile.external ? "noreferrer" : undefined}
+      >
+        <img src={tile.src} alt="" />
+        <span class="home-tile-label">
+          <span class="home-tile-text" set:html={tile.label} />
+          {tile.logo && (
+            <img
+              class:list={["home-tile-logo", { invert: tile.logoInvert }]}
+              src={tile.logo}
+              alt={tile.logoAlt}
+            />
+          )}
+        </span>
+      </a>
+    ))
+  }
+</section>

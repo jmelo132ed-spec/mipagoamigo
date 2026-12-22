@@ -1,0 +1,43 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Hero from "../components/Hero.astro";
+---
+
+<Layout title="Pago de Productos Banco Caja Social | MiPagoAmigo">
+  <Hero
+    src="/images/home/banner-1010.jpg"
+    alt="Pago de Productos Banco Caja Social"
+    mobileTitle="Pago de Productos Banco Caja Social"
+  />
+  <section class="search-section" aria-labelledby="products-title">
+    <h2 id="products-title">Pago de Productos Banco Caja Social</h2>
+    <p class="hint">Ingrese el número del producto que desea pagar.</p>
+    <form class="autocomplete" autocomplete="off" onsubmit="return false;">
+      <div class="search-row">
+        <button class="search-submit" type="submit" aria-label="Buscar producto" data-product-search>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" stroke="white" stroke-width="2"></circle>
+            <path d="M16 16.5 20.5 21" stroke="white" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </button>
+        <input
+          class="search-input"
+          maxlength="16"
+          placeholder="Número del producto"
+          inputmode="numeric"
+        />
+      </div>
+    </form>
+    <p id="productNote" class="status-msg error" hidden>
+      Esta réplica no consulta productos reales del Banco Caja Social ni procesa débitos.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  document.querySelector("[data-product-search]")?.closest("form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const note = document.getElementById("productNote");
+    if (note) note.hidden = false;
+  });
+</script>

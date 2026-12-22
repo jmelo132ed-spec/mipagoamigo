@@ -1,0 +1,84 @@
+---
+import { homeSlides } from "../data/mockData";
+---
+
+<div class="home-carousel" data-carousel>
+  <div class="home-slides">
+    {
+      homeSlides.map((slide, index) => (
+        <a
+          class:list={["home-slide", { "is-active": index === 0 }]}
+          href={slide.href}
+          target={slide.external ? "_blank" : undefined}
+          rel={slide.external ? "noreferrer" : undefined}
+          data-slide
+        >
+          <img src={slide.src} alt={slide.alt} />
+        </a>
+      ))
+    }
+  </div>
+  <div class="home-dots" role="tablist" aria-label="Banners">
+    {
+      homeSlides.map((_, index) => (
+        <button
+          type="button"
+          class:list={["home-dot", { "is-active": index === 0 }]}
+          aria-label={`Banner ${index + 1}`}
+          data-dot={index}
+        />
+      ))
+    }
+  </div>
+  <button type="button" class="home-arrow home-arrow-prev" aria-label="Anterior" data-prev>
+    ‹
+  </button>
+  <button type="button" class="home-arrow home-arrow-next" aria-label="Siguiente" data-next>
+    ›
+  </button>
+</div>
+<div class="hero-caption-mobile">
+  <h2>Bienvenido a <span>mipagoamigo</span></h2>
+  <p>
+    Un portal que le permitirá realizar sus pagos de recibos y facturas como servicios públicos,
+    arriendo, matrícula del colegio, seguridad social e impuestos, entre otros, de forma fácil y
+    ágil.
+  </p>
+</div>
+
+<script>
+  const root = document.querySelector("[data-carousel]");
+  if (root) {
+    const slides = [...root.querySelectorAll("[data-slide]")];
+    const dots = [...root.querySelectorAll("[data-dot]")];
+    let index = 0;
+    let timer: number | undefined;
+
+    function show(next: number) {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle("is-active", i === index));
+      dots.forEach((dot, i) => dot.classList.toggle("is-active", i === index));
+    }
+
+    function play() {
+      window.clearInterval(timer);
+      timer = window.setInterval(() => show(index + 1), 5000);
+    }
+
+    root.querySelector("[data-prev]")?.addEventListener("click", () => {
+      show(index - 1);
+      play();
+    });
+    root.querySelector("[data-next]")?.addEventListener("click", () => {
+      show(index + 1);
+      play();
+    });
+    dots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        show(Number((dot as HTMLElement).dataset.dot));
+        play();
+      });
+    });
+    play();
+  }
+</script>

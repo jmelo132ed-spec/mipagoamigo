@@ -658,6 +658,159 @@ a {
   display: block;
 }
 
+.home-carousel {
+  position: relative;
+  overflow: hidden;
+  background: #d8dde1;
+}
+
+.home-slides {
+  position: relative;
+}
+
+.home-slide {
+  display: none;
+}
+
+.home-slide.is-active {
+  display: block;
+}
+
+.home-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 220px;
+  object-fit: cover;
+  object-position: center right;
+}
+
+.home-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.home-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #fff;
+  background: #ccc;
+  cursor: pointer;
+}
+
+.home-dot.is-active {
+  width: 12px;
+  height: 12px;
+  background: #0071bb;
+}
+
+.home-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 5;
+  margin-top: -22px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 42px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+}
+
+.home-carousel:hover .home-arrow {
+  opacity: 1;
+}
+
+.home-arrow-prev {
+  left: 40px;
+}
+
+.home-arrow-next {
+  right: 40px;
+}
+
+.home-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  padding: 33px 105px 53px;
+  background-color: #fff;
+  background-image: url("/images/vigilado.jpg");
+  background-position: center left;
+  background-repeat: no-repeat;
+}
+
+.home-tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  color: #fff;
+  text-decoration: none;
+}
+
+.home-tile > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1000 / 692;
+  object-fit: cover;
+  object-position: center;
+}
+
+.home-tile-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40%;
+  padding: 14px 10px 20px;
+  background: rgb(0 113 187 / 0.7);
+  font-family: Aller, Arial, sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
+  transition: padding 0.2s ease-out, background 0.2s ease-out;
+}
+
+.home-tile:hover .home-tile-label {
+  padding-top: 46%;
+  background: #0071bb;
+}
+
+.home-tile-text {
+  display: block;
+}
+
+.home-tile-logo {
+  width: 42% !important;
+  height: auto !important;
+  max-height: 60px;
+  object-fit: contain;
+  object-position: right center;
+  flex: 0 0 42%;
+}
+
+.home-tile-logo.invert {
+  filter: brightness(0) invert(1);
+}
+
 .hero-about {
   position: relative;
 }
@@ -810,6 +963,27 @@ a {
     display: block;
   }
 
+  .home-tiles {
+    padding: 24px 20px 40px;
+    background-image: none;
+  }
+
+  .home-tile-label {
+    font-size: 18px;
+  }
+
+  .home-arrow {
+    opacity: 1;
+  }
+
+  .home-arrow-prev {
+    left: 8px;
+  }
+
+  .home-arrow-next {
+    right: 8px;
+  }
+
   .category-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -837,5 +1011,13 @@ a {
 
   .navbar-brand {
     width: 120px;
+  }
+
+  .home-tiles {
+    grid-template-columns: 1fr;
+  }
+
+  .home-tile-label {
+    font-size: 20px;
   }
 }

@@ -1,15 +1,10 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Hero from "../components/Hero.astro";
-import SearchPanel from "../components/SearchPanel.astro";
+import HomeCarousel from "../components/HomeCarousel.astro";
+import ServiceTiles from "../components/ServiceTiles.astro";
 ---
 
 <Layout title="MiPagoAmigo" active="home">
-  <Hero
-    src="/images/hero-banner.jpg"
-    alt="Pago de recibos y facturas"
-    mobileTitle="Bienvenido a <span>MiPagoAmigo</span>"
-    mobileBody="Pague sus facturas de manera fácil y rapida, olvídese de las filas, ahora puede pagar desde la comodidad de su casa."
-  />
-  <SearchPanel />
+  <HomeCarousel />
+  <ServiceTiles />
 </Layout>

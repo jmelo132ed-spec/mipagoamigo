@@ -63,6 +63,73 @@ export const agreements: Agreement[] = [
   { id: 1301, name: "ADMINISTRACION CONJUNTO LOS PINOS", categoryId: 7, categoryName: "CONJUNTOS RESIDENCIALES", referenceLabel: "Número de inmueble" },
 ];
 
+export type HomeSlide = {
+  src: string;
+  alt: string;
+  href: string;
+  external?: boolean;
+};
+
+export type HomeTile = {
+  href: string;
+  src: string;
+  label: string;
+  external?: boolean;
+  logo?: string;
+  logoAlt?: string;
+  logoInvert?: boolean;
+};
+
+export const homeSlides: HomeSlide[] = [
+  {
+    src: "/images/home/banner-1.jpg",
+    alt: "Bienvenido a mipagoamigo",
+    href: "https://www.bancocajasocial.com/canales-alternos/mipagoamigo/",
+    external: true,
+  },
+  {
+    src: "/images/home/banner-2.jpg",
+    alt: "Banquete del millón",
+    href: "/pagos",
+  },
+  {
+    src: "/images/home/banner-3.jpg",
+    alt: "CDT Banco Caja Social",
+    href: "https://digital.bancocajasocial.com/cdt?utm_source=mipagoamigo&utm_medium=banner&utm_campaign=cdt_beneficios",
+    external: true,
+  },
+];
+
+export const homeTiles: HomeTile[] = [
+  {
+    href: "/productos",
+    src: "/images/home/banner-1009.jpg",
+    label: "Pago de Productos<br />Banco Caja Social",
+  },
+  {
+    href: "/pagos",
+    src: "/images/home/banner-4.jpg",
+    label: "Recibos y Facturas",
+  },
+  {
+    href: "https://servicio.nuevosoi.com.co/soi/index.do?codigoBanco=32",
+    src: "/images/home/banner-5.jpg",
+    label: "Seguridad<br />Social",
+    logo: "/images/home/logo-soi.png",
+    logoAlt: "SOI",
+    external: true,
+  },
+  {
+    href: "https://psedian.pse.com.co/PSEHostingUI/DIANTicketOffice.aspx?Banco=1032",
+    src: "/images/home/banner-6.jpg",
+    label: "Impuestos<br />Nacionales",
+    logo: "/images/home/logo-dian.png",
+    logoAlt: "DIAN",
+    logoInvert: true,
+    external: true,
+  },
+];
+
 export const siteCopy = {
   title: "MiPagoAmigo",
   navAbout: "¿QUÉ ES MIPAGOAMIGO?",

@@ -1,12 +1,13 @@
-# Pago de recibos y facturas
+# MiPagoAmigo
 
-Réplica visual del canal público **mipagoamigo** (Banco Caja Social) para pagar recibos y facturas. La búsqueda de convenios y las categorías funcionan con datos de ejemplo. No procesa pagos reales ni se conecta a PSE.
+Réplica visual del canal público **mipagoamigo** (Banco Caja Social). La portada muestra el carrusel y los cuatro accesos del portal. La búsqueda de recibos y las categorías funcionan con datos de ejemplo. No procesa pagos reales ni se conecta a PSE.
 
 ## Cómo usarlo
 
-1. En la portada, escriba el nombre del convenio (por ejemplo `Claro` o `EPM`) o abra **Categorías**.
-2. El listado muestra comercios de muestra. Al entrar a uno, el flujo se detiene antes de cualquier débito.
-3. **¿Qué es mipagoamigo?** y **Preguntas frecuentes** reproducen las páginas de consulta del portal.
+1. En la portada, elija un servicio: **Pago de Productos Banco Caja Social**, **Recibos y Facturas**, **Seguridad Social** (SOI) o **Impuestos Nacionales** (DIAN).
+2. En **Recibos y Facturas**, escriba el nombre del convenio (por ejemplo `Claro` o `EPM`) o abra **Categorías**.
+3. El listado muestra comercios de muestra. Al entrar a uno, el flujo se detiene antes de cualquier débito.
+4. **¿Qué es mipagoamigo?** y **Preguntas frecuentes** reproducen las páginas de consulta del portal.
 
 ## Datos de ejemplo
 

@@ -15,14 +15,21 @@ const { heading, entity, references, backHref } = Astro.props;
 <section
   class="pay-page"
   data-pay-flow
+  data-heading={heading}
   data-back-href={backHref}
   data-entity-nit={entity.nit}
   data-entity-address={entity.address}
   data-entity-city={entity.city}
 >
-  <h2>{heading}</h2>
-  <p class="pay-subtitle" data-entity-name>{entity.name}</p>
-  <p class="pay-required-note">Los datos marcados con un asterisco (*) son requeridos</p>
+  <h2 data-page-title>{heading}</h2>
+  <p class="pay-subtitle" data-entity-name data-step-only="refs">{entity.name}</p>
+  <p class="pay-lead" data-step-only="method" hidden>
+    Realice sus pagos desde cualquier entidad financiera, a través del botón de PSE (Pagos
+    Seguros en Línea). Si su cuenta es del Banco Caja Social será direccionado al portal
+    transaccional.
+  </p>
+
+  <p class="pay-section-label" data-step-only="method" hidden>Información del convenio</p>
 
   <div class="mpa-table-data pay-entity">
     <div class="mpa-table-data-row header">
@@ -51,6 +58,10 @@ const { heading, entity, references, backHref } = Astro.props;
     </div>
   </div>
 
+  <p class="pay-required-note">
+    Los datos marcados con un asterisco (<span class="mandatory">*</span>) son requeridos
+  </p>
+
   <form id="payStepRefs" class="pay-step" data-step="refs">
     <div class="pay-grid">
       {
@@ -58,12 +69,15 @@ const { heading, entity, references, backHref } = Astro.props;
           <>
             <label class="pay-field">
               <span>
-                {field.label} <em>*</em>
+                {field.label}
+                <em>*</em>
+                <i class="pay-info" title="Dato de la factura o del convenio">i</i>
               </span>
               <input
                 name={field.id}
                 maxlength={field.maxlength ?? 40}
                 value={field.value ?? ""}
+                placeholder={field.placeholder ?? "Ingrese la referencia"}
                 readonly={field.readonly}
                 required
                 autocomplete="off"
@@ -71,12 +85,15 @@ const { heading, entity, references, backHref } = Astro.props;
             </label>
             <label class="pay-field">
               <span>
-                {field.confirmLabel} <em>*</em>
+                {field.confirmLabel}
+                <em>*</em>
+                <i class="pay-info" title="Confirme el dato ingresado">i</i>
               </span>
               <input
                 name={`${field.id}Confirm`}
                 maxlength={field.maxlength ?? 40}
                 value={field.readonly ? field.value ?? "" : ""}
+                placeholder={field.placeholder ?? "Ingrese la referencia"}
                 readonly={field.readonly}
                 required
                 autocomplete="off"
@@ -86,16 +103,25 @@ const { heading, entity, references, backHref } = Astro.props;
         ))
       }
       <label class="pay-field">
-        <span>Valor a pagar <em>*</em></span>
-        <input name="amount" inputmode="decimal" placeholder="0,00" required autocomplete="off" />
+        <span>
+          Valor a pagar<em>*</em>
+          <i class="pay-info" title="Ingrese el valor total a pagar">i</i>
+        </span>
+        <input name="amount" inputmode="decimal" value="0,00" required autocomplete="off" />
       </label>
       <div></div>
       <label class="pay-field pay-field-wide">
         <span>Descripción (opcional, máximo 100 caracteres)</span>
-        <input name="description" maxlength="100" placeholder="Ingrese la descripción" autocomplete="off" />
+        <input
+          name="description"
+          maxlength="100"
+          placeholder="Ingrese la descripción"
+          autocomplete="off"
+        />
       </label>
     </div>
     <p class="pay-error" data-error-refs hidden></p>
+    <hr class="pay-rule" />
     <div class="pay-actions">
       <a class="btn-mpa-gray" href={backHref}>Cancelar</a>
       <button class="btn-mpa-red" type="submit">Continuar</button>
@@ -103,25 +129,23 @@ const { heading, entity, references, backHref } = Astro.props;
   </form>
 
   <form id="payStepMethod" class="pay-step" data-step="method" hidden>
-    <h3 class="pay-block-title">Información del pago</h3>
-    <dl class="pay-summary" data-summary></dl>
+    <p class="pay-section-label">Información del pago</p>
+    <div class="pay-info-rows" data-summary></div>
+    <p class="pay-desc-line" data-description-line hidden></p>
     <p class="pay-amount-line">Valor a pagar <strong data-amount-view></strong></p>
+    <hr class="pay-rule" />
 
     <div class="pay-method-row">
       <label class="pay-field">
         <span>Medio de pago <em>*</em></span>
         <select name="method" required>
           <option value="">Seleccionar una opción</option>
-          <option value="PSE">PSE</option>
           <option value="BCS">Banco Caja Social</option>
+          <option value="PSE">PSE</option>
         </select>
       </label>
       <div class="pse-help">
-        <p>
-          Realice sus pagos desde cualquier entidad financiera, a través del botón de PSE (Pagos
-          Seguros en Línea). Si su cuenta es del Banco Caja Social será direccionado al portal
-          transaccional.
-        </p>
+        <img src="/images/pse.png" alt="PSE" width="60" height="60" />
         <p>
           Para el caso de transacciones con cargo a cuentas corrientes y/o de ahorros (PSE), es
           necesario que el titular de la cuenta solicite en su entidad financiera claves y
@@ -131,12 +155,15 @@ const { heading, entity, references, backHref } = Astro.props;
     </div>
 
     <div class="pay-person" data-pse-extra hidden>
-      <p class="pay-block-title">Seleccione el tipo de persona y el banco por el cual desea efectuar el pago</p>
+      <p class="pay-sep">
+        Seleccione el tipo de persona y el Banco por el cual desea efectuar el pago
+      </p>
+      <p class="pay-section-label">Tipo de persona</p>
       <div class="pay-radios">
         <label><input type="radio" name="person" value="natural" checked /> Persona natural</label>
         <label><input type="radio" name="person" value="juridica" /> Persona jurídica</label>
       </div>
-      <label class="pay-field">
+      <label class="pay-field pay-field-half">
         <span>Banco <em>*</em></span>
         <select name="bank">
           <option value="">Seleccionar una opción</option>
@@ -145,18 +172,20 @@ const { heading, entity, references, backHref } = Astro.props;
       </label>
     </div>
 
-    <h3 class="pay-block-title">Información para recibir notificación de pago <em>*</em></h3>
-    <div class="pay-grid">
-      <label class="pay-field">
-        <span>Email <em>*</em></span>
-        <input name="email" type="email" required autocomplete="email" />
+    <hr class="pay-rule" />
+    <p class="pay-section-label">Información para recibir notificación de pago <em>*</em></p>
+    <div class="pay-grid pay-notify">
+      <label class="pay-field pay-field-icon">
+        <input name="email" type="email" placeholder="Email" required autocomplete="email" />
+        <i class="pay-info" title="El correo es requerido para enviar el comprobante">i</i>
       </label>
-      <label class="pay-field">
-        <span>Celular <em>*</em></span>
-        <input name="phone" inputmode="numeric" maxlength="10" required autocomplete="tel" />
+      <label class="pay-field pay-field-icon">
+        <input name="phone" inputmode="numeric" maxlength="10" placeholder="Celular" autocomplete="tel" />
+        <i class="pay-info" title="El celular es opcional">i</i>
       </label>
     </div>
     <p class="pay-error" data-error-method hidden></p>
+    <hr class="pay-rule" />
     <div class="pay-actions">
       <button class="btn-mpa-gray" type="button" data-back="refs">Volver</button>
       <a class="btn-mpa-gray" href={backHref}>Cancelar</a>
@@ -165,9 +194,10 @@ const { heading, entity, references, backHref } = Astro.props;
   </form>
 
   <div id="payStepConfirm" class="pay-step" data-step="confirm" hidden>
-    <h3 class="pay-block-title">Confirme los datos suministrados para realizar su pago</h3>
+    <p class="pay-section-label">Confirme los datos suministrados para realizar su pago</p>
     <dl class="pay-summary" data-confirm></dl>
     <p class="pay-error" data-error-confirm hidden></p>
+    <hr class="pay-rule" />
     <div class="pay-actions">
       <button class="btn-mpa-gray" type="button" data-back="method">Volver</button>
       <a class="btn-mpa-gray" href={backHref}>Cancelar</a>
@@ -183,23 +213,38 @@ const { heading, entity, references, backHref } = Astro.props;
   if (root) {
     const refsForm = root.querySelector("#payStepRefs") as HTMLFormElement;
     const methodForm = root.querySelector("#payStepMethod") as HTMLFormElement;
-    const confirmStep = root.querySelector("#payStepConfirm") as HTMLElement;
     const summary = root.querySelector("[data-summary]") as HTMLElement;
+    const descriptionLine = root.querySelector("[data-description-line]") as HTMLElement;
     const confirm = root.querySelector("[data-confirm]") as HTMLElement;
     const amountView = root.querySelector("[data-amount-view]") as HTMLElement;
     const pseExtra = root.querySelector("[data-pse-extra]") as HTMLElement;
     const methodSelect = methodForm.querySelector('[name="method"]') as HTMLSelectElement;
     const bankSelect = methodForm.querySelector('[name="bank"]') as HTMLSelectElement;
+    const title = root.querySelector("[data-page-title]") as HTMLElement;
     const errorRefs = root.querySelector("[data-error-refs]") as HTMLElement;
     const errorMethod = root.querySelector("[data-error-method]") as HTMLElement;
     const errorConfirm = root.querySelector("[data-error-confirm]") as HTMLElement;
+    const heading = root.dataset.heading || "Pago de recibos y facturas";
 
     const state: Record<string, string> = {};
+
+    function money(value: number) {
+      return `$${new Intl.NumberFormat("es-CO", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(value)}`;
+    }
 
     function showStep(name: string) {
       root.querySelectorAll(".pay-step").forEach((step) => {
         (step as HTMLElement).hidden = step.getAttribute("data-step") !== name;
       });
+      root.querySelectorAll("[data-step-only]").forEach((node) => {
+        (node as HTMLElement).hidden = node.getAttribute("data-step-only") !== name;
+      });
+      if (name === "method") title.textContent = "Medio de pago";
+      else if (name === "confirm") title.textContent = "Confirme los datos suministrados para realizar su pago";
+      else title.textContent = heading;
     }
 
     function parseAmount(raw: string) {
@@ -219,10 +264,14 @@ const { heading, entity, references, backHref } = Astro.props;
         .join("");
     }
 
+    function refInputs() {
+      return [...refsForm.querySelectorAll("input[name]:not([name$='Confirm']):not([name=amount]):not([name=description])")] as HTMLInputElement[];
+    }
+
     refsForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const data = new FormData(refsForm);
-      const pairs = [...refsForm.querySelectorAll("input[name]:not([name$='Confirm']):not([name=amount]):not([name=description])")] as HTMLInputElement[];
+      const pairs = refInputs();
       for (const input of pairs) {
         const confirmInput = refsForm.querySelector(`[name="${input.name}Confirm"]`) as HTMLInputElement | null;
         if (!input.value.trim()) {
@@ -234,7 +283,9 @@ const { heading, entity, references, backHref } = Astro.props;
           return;
         }
         state[input.name] = input.value.trim();
-        const label = (input.closest("label")?.querySelector("span")?.textContent ?? input.name).replace("*", "").trim();
+        const label = (input.closest("label")?.querySelector("span")?.childNodes[0]?.textContent ?? input.name)
+          .replace("*", "")
+          .trim();
         state[`${input.name}Label`] = label;
       }
       const amount = parseAmount(String(data.get("amount") ?? ""));
@@ -246,11 +297,22 @@ const { heading, entity, references, backHref } = Astro.props;
       state.description = String(data.get("description") ?? "").trim();
       setError(errorRefs, "");
 
-      const rows: Array<[string, string]> = pairs.map((input) => [state[`${input.name}Label`], state[input.name]]);
-      if (state.description) rows.push(["Descripción del pago", state.description]);
-      renderDl(summary, rows);
-      amountView.textContent = formatCop(amount);
+      summary.innerHTML = pairs
+        .map(
+          (input) =>
+            `<div class="pay-info-row"><span>${state[`${input.name}Label`]}</span><strong>${state[input.name]}</strong></div>`,
+        )
+        .join("");
+      if (state.description) {
+        descriptionLine.hidden = false;
+        descriptionLine.innerHTML = `Descripción del pago: <strong>${state.description}</strong>`;
+      } else {
+        descriptionLine.hidden = true;
+        descriptionLine.textContent = "";
+      }
+      amountView.textContent = money(amount);
       showStep("method");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     methodSelect.addEventListener("change", () => {
@@ -270,11 +332,11 @@ const { heading, entity, references, backHref } = Astro.props;
       }
       const email = (methodForm.querySelector('[name="email"]') as HTMLInputElement).value.trim();
       const phone = (methodForm.querySelector('[name="phone"]') as HTMLInputElement).value.trim();
-      if (!email || !phone) {
-        setError(errorMethod, "Ingrese el correo y el celular para la notificación.");
+      if (!email) {
+        setError(errorMethod, "El correo electrónico es requerido.");
         return;
       }
-      if (!/^\d{10}$/.test(phone)) {
+      if (phone && !/^\d{10}$/.test(phone)) {
         setError(errorMethod, "El celular debe tener 10 dígitos.");
         return;
       }
@@ -286,21 +348,23 @@ const { heading, entity, references, backHref } = Astro.props;
       const rows: Array<[string, string]> = [
         ["Convenio", (root.querySelector("[data-entity-name]") as HTMLElement).textContent ?? ""],
       ];
-      for (const input of [...refsForm.querySelectorAll("input[name]:not([name$='Confirm']):not([name=amount]):not([name=description])")] as HTMLInputElement[]) {
+      for (const input of refInputs()) {
         rows.push([state[`${input.name}Label`], state[input.name]]);
       }
       if (state.description) rows.push(["Descripción", state.description]);
       rows.push(["Valor a pagar", formatCop(Number(state.amount))]);
       rows.push(["Medio de pago", state.method]);
       rows.push(["Email", state.email]);
-      rows.push(["Celular", state.phone]);
+      if (state.phone) rows.push(["Celular", state.phone]);
       renderDl(confirm, rows);
       showStep("confirm");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     root.querySelectorAll("[data-back]").forEach((button) => {
       button.addEventListener("click", () => {
         showStep((button as HTMLElement).dataset.back ?? "refs");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
 

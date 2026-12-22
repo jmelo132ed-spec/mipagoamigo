@@ -2,6 +2,7 @@ export type ReferenceField = {
   id: string;
   label: string;
   confirmLabel: string;
+  placeholder?: string;
   maxlength?: number;
   value?: string;
   readonly?: boolean;
@@ -23,8 +24,10 @@ export const cajaSocial: PayEntity = {
 
 export const pseBanks = [
   "Bancolombia",
+  "Nequi",
+  "Banco Davivienda",
+  "Daviplata",
   "Banco de Bogotá",
-  "Davivienda",
   "BBVA Colombia",
   "Banco de Occidente",
   "Banco Popular",
@@ -32,9 +35,7 @@ export const pseBanks = [
   "Banco Caja Social",
   "Scotiabank Colpatria",
   "Banco Agrario",
-  "Itaú",
-  "Nequi",
-  "Daviplata",
+  "Banco Itaú",
   "Banco Falabella",
   "Bancoomeva",
   "Banco Pichincha",
@@ -42,6 +43,11 @@ export const pseBanks = [
   "Lulo Bank",
   "RappiPay",
   "Dale!",
+  "Movii",
+  "Banco GNB Sudameris",
+  "Banco Finandina",
+  "Citibank",
+  "Coopcentral",
 ];
 
 export function productKind(number: string) {

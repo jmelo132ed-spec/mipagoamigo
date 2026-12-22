@@ -7,7 +7,7 @@ Réplica visual del canal público **mipagoamigo** (Banco Caja Social). La porta
 1. En la portada, elija un servicio: **Pago de Productos Banco Caja Social**, **Recibos y Facturas**, **Seguridad Social** (SOI) o **Impuestos Nacionales** (DIAN).
 2. En **Recibos y Facturas**, escriba el nombre de la empresa (por ejemplo `claro` o `etb`). El autocompletar y los resultados usan el catálogo público de convenios de mipagoamigo.
 3. En **Pago de Productos Banco Caja Social** escriba el número del crédito o tarjeta (11, 13 o 16 dígitos). Aparecen los datos del convenio, el valor a pagar, el medio de pago (PSE) y la confirmación, igual que en el original.
-4. Al pulsar **Pagar** en un convenio se abre la ficha con NIT, dirección, referencias, valor y medio de pago, igual que en el original. Esta réplica no abre PSE ni debita.
+4. Al pulsar **Pagar** se abre la ficha del convenio (referencias, valor, Continuar). El siguiente paso es **Medio de pago**: PSE o Banco Caja Social, banco, correo y celular. Esta réplica no abre ACH ni debita.
 5. **¿Qué es mipagoamigo?** y **Preguntas frecuentes** reproducen las páginas de consulta del portal.
 
 ## Consulta de convenios

@@ -88,6 +88,11 @@ a {
   border: none;
 }
 
+.navbar-solid {
+  position: relative;
+  background-color: #0071bb;
+}
+
 .navbar-brand {
   display: block;
   width: 150px;
@@ -1159,10 +1164,6 @@ a {
     background: url("/images/footer-banner.jpg") center left no-repeat #0071bb;
   }
 
-  .pay-page {
-    padding: 24px 20px 40px;
-  }
-
   .pay-grid,
   .pay-method-row {
     grid-template-columns: 1fr;
@@ -1236,6 +1237,11 @@ a {
 
 .pay-entity {
   margin-bottom: 28px;
+}
+
+.pay-entity .mpa-table-data-th,
+.pay-entity .mpa-table-data-td {
+  width: 25%;
 }
 
 .pay-grid {
@@ -1394,4 +1400,10 @@ a {
 .search-submit:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+  .pay-page {
+    padding: 24px 20px 40px;
+  }
 }

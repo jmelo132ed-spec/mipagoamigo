@@ -9,12 +9,14 @@ type Props = {
   title?: string;
   description?: string;
   active?: "about" | "faq" | "home";
+  solidNav?: boolean;
 };
 
 const {
   title = "MiPagoAmigo",
   description = "Pague recibos y facturas desde casa, sin filas, a través del canal digital del Banco Caja Social.",
   active = "home",
+  solidNav = false,
 } = Astro.props;
 ---
 
@@ -29,7 +31,7 @@ const {
   </head>
   <body>
     <div class="site-shell">
-      <Navbar active={active} />
+      <Navbar active={active} solid={solidNav} />
       <div id="mainBody">
         <slot />
       </div>

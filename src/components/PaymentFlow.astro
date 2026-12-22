@@ -12,7 +12,14 @@ type Props = {
 const { heading, entity, references, backHref } = Astro.props;
 ---
 
-<section class="pay-page" data-pay-flow>
+<section
+  class="pay-page"
+  data-pay-flow
+  data-back-href={backHref}
+  data-entity-nit={entity.nit}
+  data-entity-address={entity.address}
+  data-entity-city={entity.city}
+>
   <h2>{heading}</h2>
   <p class="pay-subtitle" data-entity-name>{entity.name}</p>
   <p class="pay-required-note">Los datos marcados con un asterisco (*) son requeridos</p>
@@ -300,7 +307,7 @@ const { heading, entity, references, backHref } = Astro.props;
     root.querySelector("[data-pay]")?.addEventListener("click", () => {
       setError(
         errorConfirm,
-        "Esta réplica muestra la información para el pago igual que el original y se detiene aquí. No envía datos a PSE ni debita recursos.",
+        "En el portal original este botón abre PSE. Esta réplica no envía datos a ACH ni debita recursos.",
       );
     });
   }

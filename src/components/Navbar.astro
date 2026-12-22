@@ -3,12 +3,13 @@ import { siteCopy } from "../data/mockData";
 
 type Props = {
   active?: "about" | "faq" | "home";
+  solid?: boolean;
 };
 
-const { active = "home" } = Astro.props;
+const { active = "home", solid = false } = Astro.props;
 ---
 
-<nav id="idNavBar" class="navbar" role="navigation" aria-label="Principal">
+<nav id="idNavBar" class:list={["navbar", { "navbar-solid": solid }]} role="navigation" aria-label="Principal">
   <div class="flex items-center gap-3">
     <a href="/" aria-label="Ir al inicio">
       <img class="navbar-brand" src="/images/logo.png" alt="Logotipo mipagoamigo" />

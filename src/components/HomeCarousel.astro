@@ -51,34 +51,69 @@ import { homeSlides } from "../data/mockData";
   if (root) {
     const slides = [...root.querySelectorAll("[data-slide]")];
     const dots = [...root.querySelectorAll("[data-dot]")];
+    const duration = 600;
     let index = 0;
+    let animating = false;
     let timer: number | undefined;
 
-    function show(next: number) {
-      index = (next + slides.length) % slides.length;
-      slides.forEach((slide, i) => slide.classList.toggle("is-active", i === index));
-      dots.forEach((dot, i) => dot.classList.toggle("is-active", i === index));
+    function clearSlideState(slide: Element) {
+      slide.classList.remove("is-active", "is-next", "is-prev", "is-start", "is-end");
+    }
+
+    function go(to: number, direction: 1 | -1) {
+      const next = (to + slides.length) % slides.length;
+      if (animating || next === index) return;
+
+      animating = true;
+      const current = slides[index];
+      const incoming = slides[next];
+      const fromRight = direction === 1;
+
+      incoming.classList.add(fromRight ? "is-next" : "is-prev");
+      incoming.getBoundingClientRect();
+      current.classList.add(fromRight ? "is-start" : "is-end");
+      incoming.classList.add(fromRight ? "is-start" : "is-end");
+
+      window.setTimeout(() => {
+        clearSlideState(current);
+        clearSlideState(incoming);
+        incoming.classList.add("is-active");
+        index = next;
+        dots.forEach((dot, i) => dot.classList.toggle("is-active", i === index));
+        animating = false;
+      }, duration);
     }
 
     function play() {
       window.clearInterval(timer);
-      timer = window.setInterval(() => show(index + 1), 5000);
+      timer = window.setInterval(() => go(index + 1, 1), 5000);
     }
 
-    root.querySelector("[data-prev]")?.addEventListener("click", () => {
-      show(index - 1);
+    function pause() {
+      window.clearInterval(timer);
+    }
+
+    root.querySelector("[data-prev]")?.addEventListener("click", (event) => {
+      event.preventDefault();
+      go(index - 1, -1);
       play();
     });
-    root.querySelector("[data-next]")?.addEventListener("click", () => {
-      show(index + 1);
+    root.querySelector("[data-next]")?.addEventListener("click", (event) => {
+      event.preventDefault();
+      go(index + 1, 1);
       play();
     });
     dots.forEach((dot) => {
       dot.addEventListener("click", () => {
-        show(Number((dot as HTMLElement).dataset.dot));
+        const target = Number((dot as HTMLElement).dataset.dot);
+        if (target === index) return;
+        go(target, target > index ? 1 : -1);
         play();
       });
     });
+
+    root.addEventListener("mouseenter", pause);
+    root.addEventListener("mouseleave", play);
     play();
   }
 </script>

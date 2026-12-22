@@ -62,55 +62,70 @@ const { heading, entity, references, backHref } = Astro.props;
     Los datos marcados con un asterisco (<span class="mandatory">*</span>) son requeridos
   </p>
 
-  <form id="payStepRefs" class="pay-step" data-step="refs">
-    <div class="pay-grid">
+  <form id="payStepRefs" class="pay-step" data-step="refs" data-collection="REC">
+    <div class="pay-grid" id="payRefsGrid">
       {
         references.map((field) => (
           <>
             <label class="pay-field">
               <span>
                 {field.label}
-                <em>*</em>
-                <i class="pay-info" title="Dato de la factura o del convenio">i</i>
+                <span class="mandatory">*</span>
+                <i class="pay-info" title={field.label}>i</i>
               </span>
               <input
                 name={field.id}
-                maxlength={field.maxlength ?? 40}
+                data-ref={field.id}
+                maxlength={field.maxlength ?? 24}
                 value={field.value ?? ""}
-                placeholder={field.placeholder ?? "Ingrese la referencia"}
+                placeholder="Ingrese la referencia"
                 readonly={field.readonly}
                 required
                 autocomplete="off"
+                spellcheck="false"
               />
             </label>
-            <label class="pay-field">
-              <span>
-                {field.confirmLabel}
-                <em>*</em>
-                <i class="pay-info" title="Confirme el dato ingresado">i</i>
-              </span>
-              <input
-                name={`${field.id}Confirm`}
-                maxlength={field.maxlength ?? 40}
-                value={field.readonly ? field.value ?? "" : ""}
-                placeholder={field.placeholder ?? "Ingrese la referencia"}
-                readonly={field.readonly}
-                required
-                autocomplete="off"
-              />
-            </label>
+            {
+              field.confirm === false ? null : (
+                <label class="pay-field">
+                  <span>
+                    {field.confirmLabel}
+                    <span class="mandatory">*</span>
+                    <i class="pay-info" title={`Confirmación. ${field.label}`}>i</i>
+                  </span>
+                  <input
+                    name={`${field.id}Confirm`}
+                    data-ref-confirm={field.id}
+                    maxlength={field.maxlength ?? 24}
+                    value={field.readonly ? field.value ?? "" : ""}
+                    placeholder="Ingrese la referencia"
+                    readonly={field.readonly}
+                    required
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </label>
+              )
+            }
           </>
         ))
       }
-      <label class="pay-field">
+      <label class="pay-field" data-amount-field>
         <span>
-          Valor a pagar<em>*</em>
-          <i class="pay-info" title="Ingrese el valor total a pagar">i</i>
+          Valor a pagar<span class="mandatory">*</span>
+          <i class="pay-info" title="Ingrese el valor a pagar">i</i>
         </span>
-        <input name="amount" inputmode="decimal" value="0,00" required autocomplete="off" />
+        <input
+          name="amount"
+          inputmode="decimal"
+          value="0,00"
+          placeholder="Ingrese el valor a pagar"
+          required
+          autocomplete="off"
+        />
       </label>
-      <div></div>
-      <label class="pay-field pay-field-wide">
+      <div data-amount-spacer></div>
+      <label class="pay-field pay-field-wide" data-description-field>
         <span>Descripción (opcional, máximo 100 caracteres)</span>
         <input
           name="description"
@@ -122,9 +137,9 @@ const { heading, entity, references, backHref } = Astro.props;
     </div>
     <p class="pay-error" data-error-refs hidden></p>
     <hr class="pay-rule" />
-    <div class="pay-actions">
+    <div class="pay-actions pay-actions-start">
       <a class="btn-mpa-gray" href={backHref}>Cancelar</a>
-      <button class="btn-mpa-red" type="submit">Continuar</button>
+      <button class="btn-mpa-red" type="submit" data-continue-refs>Continuar</button>
     </div>
   </form>
 
@@ -207,7 +222,8 @@ const { heading, entity, references, backHref } = Astro.props;
 </section>
 
 <script>
-  import { formatCop } from "../data/payment";
+  import { formatCop, getPaymentProfile } from "../data/payment";
+  import type { AgreementProfile, AgreementRef } from "../data/payment";
 
   const root = document.querySelector("[data-pay-flow]") as HTMLElement | null;
   if (root) {
@@ -225,8 +241,85 @@ const { heading, entity, references, backHref } = Astro.props;
     const errorMethod = root.querySelector("[data-error-method]") as HTMLElement;
     const errorConfirm = root.querySelector("[data-error-confirm]") as HTMLElement;
     const heading = root.dataset.heading || "Pago de recibos y facturas";
+    const refsGrid = root.querySelector("#payRefsGrid") as HTMLElement;
+    const continueRefs = root.querySelector("[data-continue-refs]") as HTMLButtonElement;
+    let collectionType: "REC" | "BCS" = "REC";
+    let queried = false;
 
     const state: Record<string, string> = {};
+
+    function escapeHtml(value: string) {
+      return value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function setEntityCell(index: number, value: string) {
+      const cells = root.querySelectorAll(".pay-entity .mpa-table-data-row:not(.header) .mpa-table-data-td");
+      const cell = cells[index] as HTMLElement | undefined;
+      if (!cell) return;
+      const label = cell.querySelector(".mpa-table-data-td-label");
+      cell.textContent = "";
+      if (label) cell.append(label);
+      cell.append(document.createTextNode(value));
+    }
+
+    function refFieldHtml(ref: AgreementRef, index: number, mode: "REC" | "BCS") {
+      const id = `ref${index}`;
+      const visible = mode === "BCS" ? `Ingresar ${ref.name}` : ref.name;
+      const main = `<label class="pay-field" data-dynamic-ref>
+        <span>${escapeHtml(visible)}<span class="mandatory">*</span><i class="pay-info" title="${escapeHtml(ref.name)}">i</i></span>
+        <input name="${id}" data-ref="${id}" maxlength="${ref.maxlength || 24}" placeholder="Ingrese la referencia" required autocomplete="off" spellcheck="false" />
+      </label>`;
+      if (mode === "BCS") return main;
+      return `${main}<label class="pay-field" data-dynamic-ref>
+        <span>Confirmar ${escapeHtml(ref.name)}<span class="mandatory">*</span><i class="pay-info" title="Confirmación. ${escapeHtml(ref.name)}">i</i></span>
+        <input name="${id}Confirm" data-ref-confirm="${id}" maxlength="${ref.maxlength || 24}" placeholder="Ingrese la referencia" required autocomplete="off" spellcheck="false" />
+      </label>`;
+    }
+
+    function applyProfile(profile: AgreementProfile) {
+      const titleEl = root.querySelector("[data-entity-name]") as HTMLElement | null;
+      if (titleEl) titleEl.textContent = profile.name;
+      document.title = `${profile.name} | MiPagoAmigo`;
+      setEntityCell(0, profile.name);
+      setEntityCell(1, profile.nit);
+      setEntityCell(2, profile.address);
+      setEntityCell(3, profile.city);
+      collectionType = profile.refs[0]?.collectionType === "BCS" ? "BCS" : "REC";
+      refsForm.dataset.collection = collectionType;
+      queried = false;
+      const amountField = refsGrid.querySelector("[data-amount-field]") as HTMLElement | null;
+      const amountSpacer = refsGrid.querySelector("[data-amount-spacer]") as HTMLElement | null;
+      const descriptionField = refsGrid.querySelector("[data-description-field]") as HTMLElement | null;
+      refsGrid.querySelectorAll("[data-dynamic-ref], [data-query-wrap]").forEach((node) => node.remove());
+      refsGrid
+        .querySelectorAll("label.pay-field:not([data-amount-field]):not([data-description-field])")
+        .forEach((node) => node.remove());
+      const mount = document.createElement("div");
+      if (collectionType === "BCS") {
+        mount.innerHTML =
+          refFieldHtml(profile.refs[0], 0, "BCS") +
+          `<div class="pay-query-wrap" data-query-wrap><button class="btn-mpa-red" type="button" data-query-btn>Consultar</button></div>` +
+          profile.refs.slice(1).map((ref, index) => refFieldHtml(ref, index + 1, "BCS")).join("");
+        if (amountField) amountField.hidden = true;
+        if (amountSpacer) amountSpacer.hidden = true;
+        if (descriptionField) descriptionField.hidden = true;
+        if (continueRefs) continueRefs.disabled = true;
+      } else {
+        mount.innerHTML = profile.refs.map((ref, index) => refFieldHtml(ref, index, "REC")).join("");
+        if (amountField) amountField.hidden = false;
+        if (amountSpacer) amountSpacer.hidden = false;
+        if (descriptionField) descriptionField.hidden = false;
+        if (continueRefs) continueRefs.disabled = false;
+      }
+      const first = amountField ?? refsGrid.firstChild;
+      [...mount.children].forEach((child) => {
+        refsGrid.insertBefore(child, first);
+      });
+    }
 
     function money(value: number) {
       return `$${new Intl.NumberFormat("es-CO", {
@@ -272,11 +365,34 @@ const { heading, entity, references, backHref } = Astro.props;
     }
 
     function refInputs() {
-      return [...refsForm.querySelectorAll("input[name]:not([name$='Confirm']):not([name=amount]):not([name=description])")] as HTMLInputElement[];
+      return [...refsForm.querySelectorAll("input[data-ref]")] as HTMLInputElement[];
     }
+
+    refsForm.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest("[data-query-btn]") as HTMLButtonElement | null;
+      if (!button) return;
+      event.preventDefault();
+      const filled = refInputs().every((input) => input.value.trim());
+      if (!filled) {
+        setError(errorRefs, "Complete los datos marcados con asterisco.");
+        return;
+      }
+      void window.mpaWithLoader(() => {
+        queried = false;
+        if (continueRefs) continueRefs.disabled = true;
+        setError(
+          errorRefs,
+          "No se encontraron facturas pendientes para la referencia ingresada.",
+        );
+      });
+    });
 
     refsForm.addEventListener("submit", (event) => {
       event.preventDefault();
+      if (collectionType === "BCS" && !queried) {
+        setError(errorRefs, "Consulte la referencia antes de continuar.");
+        return;
+      }
       const data = new FormData(refsForm);
       const pairs = refInputs();
       for (const input of pairs) {
@@ -295,8 +411,8 @@ const { heading, entity, references, backHref } = Astro.props;
           .trim();
         state[`${input.name}Label`] = label;
       }
-      const amount = parseAmount(String(data.get("amount") ?? ""));
-      if (!amount || amount <= 0) {
+      const amount = collectionType === "BCS" ? 0 : parseAmount(String(data.get("amount") ?? ""));
+      if (collectionType !== "BCS" && (!amount || amount <= 0)) {
         setError(errorRefs, "Ingrese un valor a pagar mayor a cero.");
         return;
       }
@@ -387,5 +503,12 @@ const { heading, entity, references, backHref } = Astro.props;
         );
       });
     });
+
+    if (window.location.pathname.startsWith("/pagos/pagar")) {
+      const params = new URLSearchParams(window.location.search);
+      applyProfile(
+        getPaymentProfile(params.get("nombre") ?? "Convenio", params.get("ciudad") ?? ""),
+      );
+    }
   }
 </script>

@@ -13,39 +13,9 @@ import PaymentFlow from "../../components/PaymentFlow.astro";
         label: "Referencia de pago",
         confirmLabel: "Confirmar referencia de pago",
         placeholder: "Ingrese la referencia",
-        maxlength: 40,
+        maxlength: 24,
       },
     ]}
     backHref="/pagos"
   />
 </Layout>
-
-<script>
-  const params = new URLSearchParams(window.location.search);
-  const name = params.get("nombre") ?? "Convenio";
-  const city = params.get("ciudad") ?? "";
-  const nit = params.get("nit") ?? "";
-  const address = params.get("direccion") ?? "";
-  document.title = `${name} | MiPagoAmigo`;
-  const title = document.querySelector("[data-entity-name]");
-  if (title) title.textContent = name;
-  const cells = document.querySelectorAll(".pay-entity .mpa-table-data-row:not(.header) .mpa-table-data-td");
-  const setCell = (index: number, value: string) => {
-    const cell = cells[index] as HTMLElement | undefined;
-    if (!cell) return;
-    const label = cell.querySelector(".mpa-table-data-td-label");
-    cell.textContent = "";
-    if (label) cell.append(label);
-    cell.append(document.createTextNode(value || "—"));
-  };
-  setCell(0, name);
-  setCell(1, nit);
-  setCell(2, address);
-  setCell(3, city);
-  const flow = document.querySelector("[data-pay-flow]") as HTMLElement | null;
-  if (flow) {
-    flow.dataset.entityNit = nit;
-    flow.dataset.entityAddress = address;
-    flow.dataset.entityCity = city;
-  }
-</script>

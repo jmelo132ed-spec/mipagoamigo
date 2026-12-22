@@ -1345,9 +1345,28 @@ a {
 
 .pay-required-note .mandatory,
 .pay-field em,
+.pay-field .mandatory,
 .pay-section-label em {
   color: #da1a35;
   font-style: normal;
+}
+
+.pay-query-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding-bottom: 2px;
+}
+
+.pay-query-wrap .btn-mpa-red {
+  height: 49px;
+}
+
+.btn-mpa-red:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: #e58a97;
 }
 
 .pay-entity {
@@ -1357,6 +1376,13 @@ a {
 .pay-entity .mpa-table-data-th,
 .pay-entity .mpa-table-data-td {
   width: 25%;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  height: auto;
+  min-height: 3em;
+  padding-top: 10px;
+  padding-bottom: 10px;
 }
 
 .pay-grid {
@@ -1418,6 +1444,10 @@ a {
   justify-content: flex-end;
   gap: 10px;
   margin-top: 8px;
+}
+
+#payStepRefs .pay-actions {
+  justify-content: flex-start;
 }
 
 .btn-mpa-red,

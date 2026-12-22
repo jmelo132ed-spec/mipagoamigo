@@ -1,3 +1,21 @@
+import paymentProfiles from "./paymentProfiles.json";
+
+export type CollectionType = "REC" | "BCS";
+
+export type AgreementRef = {
+  name: string;
+  maxlength: number;
+  collectionType: CollectionType;
+};
+
+export type AgreementProfile = {
+  name: string;
+  nit: string;
+  address: string;
+  city: string;
+  refs: AgreementRef[];
+};
+
 export type ReferenceField = {
   id: string;
   label: string;
@@ -6,6 +24,8 @@ export type ReferenceField = {
   maxlength?: number;
   value?: string;
   readonly?: boolean;
+  confirm?: boolean;
+  collectionType?: CollectionType;
 };
 
 export type PayEntity = {
@@ -69,4 +89,77 @@ export function formatCop(value: number) {
     currency: "COP",
     minimumFractionDigits: 2,
   }).format(value);
+}
+
+function normalizeName(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
+}
+
+const profilesByName = new Map(
+  (paymentProfiles as AgreementProfile[]).map((item) => [normalizeName(item.name), item]),
+);
+
+function isResidential(name: string) {
+  const n = normalizeName(name);
+  return (
+    /\b(edificio|conjunto|condominio|urbanizacion|apartamento|apartamentos|agrup|admon|administ|propiedad horizontal)\b/.test(
+      n,
+    ) ||
+    n.endsWith(" ph") ||
+    n.includes(" ph ") ||
+    n.endsWith(" p.h") ||
+    n.endsWith(" p.h.")
+  );
+}
+
+function inferProfile(name: string, city: string): AgreementProfile {
+  if (isResidential(name)) {
+    return {
+      name,
+      nit: "",
+      address: "",
+      city,
+      refs: [{ name: "No Apto con Dig Chequeo", maxlength: 24, collectionType: "REC" }],
+    };
+  }
+  if (/\b(colegio|universidad|instituto|escuela|jardin|kinder)\b/.test(normalizeName(name))) {
+    return {
+      name,
+      nit: "",
+      address: "",
+      city,
+      refs: [{ name: "Código del estudiante", maxlength: 24, collectionType: "BCS" }],
+    };
+  }
+  if (/\bnotaria\b/.test(normalizeName(name))) {
+    return {
+      name,
+      nit: "",
+      address: "",
+      city,
+      refs: [{ name: "NUMERO DE IDENTIFICACION", maxlength: 24, collectionType: "REC" }],
+    };
+  }
+  return {
+    name,
+    nit: "",
+    address: "",
+    city,
+    refs: [{ name: "Referencia de pago", maxlength: 24, collectionType: "REC" }],
+  };
+}
+
+export function getPaymentProfile(name: string, city = ""): AgreementProfile {
+  const known = profilesByName.get(normalizeName(name));
+  if (known) {
+    return {
+      ...known,
+      city: known.city || city,
+    };
+  }
+  return inferProfile(name, city);
 }

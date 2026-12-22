@@ -1,6 +1,7 @@
 ---
 import type { PayEntity, ReferenceField } from "../data/payment";
 import { pseBanks } from "../data/payment";
+import paymentProfiles from "../data/paymentProfiles.json";
 
 type Props = {
   heading: string;
@@ -11,6 +12,8 @@ type Props = {
 };
 
 const { heading, entity, references, backHref, hydrateFromQuery = false } = Astro.props;
+const collectionType = references[0]?.collectionType === "BCS" ? "BCS" : "REC";
+const hideAmount = collectionType === "BCS";
 ---
 
 <section
@@ -22,7 +25,6 @@ const { heading, entity, references, backHref, hydrateFromQuery = false } = Astr
   data-entity-address={entity.address}
   data-entity-city={entity.city}
   data-hydrate={hydrateFromQuery ? "true" : undefined}
-  style={hydrateFromQuery ? "visibility:hidden" : undefined}
 >
   <h2 data-page-title>{heading}</h2>
   <p class="pay-subtitle" data-entity-name data-step-only="refs">{entity.name}</p>
@@ -65,10 +67,10 @@ const { heading, entity, references, backHref, hydrateFromQuery = false } = Astr
     Los datos marcados con un asterisco (<span class="mandatory">*</span>) son requeridos
   </p>
 
-  <form id="payStepRefs" class="pay-step" data-step="refs" data-collection="REC">
+  <form id="payStepRefs" class="pay-step" data-step="refs" data-collection={collectionType}>
     <div class="pay-grid" id="payRefsGrid">
       {
-        references.map((field) => (
+        references.map((field, index) => (
           <>
             <label class="pay-field">
               <span>
@@ -88,6 +90,15 @@ const { heading, entity, references, backHref, hydrateFromQuery = false } = Astr
                 spellcheck="false"
               />
             </label>
+            {
+              collectionType === "BCS" && index === 0 ? (
+                <div class="pay-query-wrap" data-query-wrap>
+                  <button class="btn-mpa-red" type="button" data-query-btn>
+                    Consultar
+                  </button>
+                </div>
+              ) : null
+            }
             {
               field.confirm === false ? null : (
                 <label class="pay-field">
@@ -113,7 +124,7 @@ const { heading, entity, references, backHref, hydrateFromQuery = false } = Astr
           </>
         ))
       }
-      <label class="pay-field" data-amount-field>
+      <label class="pay-field" data-amount-field hidden={hideAmount}>
         <span>
           Valor a pagar<span class="mandatory">*</span>
           <i class="pay-info" title="Ingrese el valor a pagar">i</i>
@@ -123,12 +134,12 @@ const { heading, entity, references, backHref, hydrateFromQuery = false } = Astr
           inputmode="decimal"
           value="0,00"
           placeholder="Ingrese el valor a pagar"
-          required
+          required={!hideAmount}
           autocomplete="off"
         />
       </label>
-      <div data-amount-spacer></div>
-      <label class="pay-field pay-field-wide" data-description-field>
+      <div data-amount-spacer hidden={hideAmount}></div>
+      <label class="pay-field pay-field-wide" data-description-field hidden={hideAmount}>
         <span>Descripción (opcional, máximo 100 caracteres)</span>
         <input
           name="description"
@@ -142,7 +153,9 @@ const { heading, entity, references, backHref, hydrateFromQuery = false } = Astr
     <hr class="pay-rule" />
     <div class="pay-actions pay-actions-start">
       <a class="btn-mpa-gray" href={backHref}>Cancelar</a>
-      <button class="btn-mpa-red" type="submit" data-continue-refs>Continuar</button>
+      <button class="btn-mpa-red" type="submit" data-continue-refs disabled={hideAmount}>
+        Continuar
+      </button>
     </div>
   </form>
 
@@ -224,6 +237,194 @@ const { heading, entity, references, backHref, hydrateFromQuery = false } = Astr
   </div>
 </section>
 
+{
+  hydrateFromQuery ? (
+    <script is:inline define:vars={{ seedProfiles: paymentProfiles }}>
+      (function () {
+        var root = document.querySelector("[data-pay-flow][data-hydrate='true']");
+        if (!root) return;
+        var params = new URLSearchParams(window.location.search);
+        var nombre = params.get("nombre") || "";
+        var ciudad = params.get("ciudad") || "";
+        if (!nombre) return;
+        var nameEl = root.querySelector("[data-entity-name]");
+        if (nameEl && nameEl.textContent.trim() === nombre) {
+          root.setAttribute("data-ready", "true");
+          return;
+        }
+
+        function normalize(value) {
+          return String(value)
+            .normalize("NFD")
+            .replace(/\p{Diacritic}/gu, "")
+            .toLowerCase()
+            .trim();
+        }
+        function infer(name, city) {
+          var n = normalize(name);
+          if (
+            /\b(edificio|conjunto|condominio|urbanizacion|apartamento|apartamentos|agrup|admon|administ|propiedad horizontal)\b/.test(
+              n,
+            ) ||
+            n.endsWith(" ph") ||
+            n.includes(" ph ") ||
+            n.endsWith(" p.h") ||
+            n.endsWith(" p.h.")
+          ) {
+            return {
+              name: name,
+              nit: "",
+              address: "",
+              city: city,
+              refs: [{ name: "No Apto con Dig Chequeo", maxlength: 24, collectionType: "REC" }],
+            };
+          }
+          if (/\b(colegio|universidad|instituto|escuela|jardin|kinder)\b/.test(n)) {
+            return {
+              name: name,
+              nit: "",
+              address: "",
+              city: city,
+              refs: [{ name: "Código del estudiante", maxlength: 24, collectionType: "BCS" }],
+            };
+          }
+          if (/\bnotaria\b/.test(n)) {
+            return {
+              name: name,
+              nit: "",
+              address: "",
+              city: city,
+              refs: [{ name: "NUMERO DE IDENTIFICACION", maxlength: 24, collectionType: "REC" }],
+            };
+          }
+          return {
+            name: name,
+            nit: "",
+            address: "",
+            city: city,
+            refs: [{ name: "Referencia de pago", maxlength: 24, collectionType: "REC" }],
+          };
+        }
+        var profile = infer(nombre, ciudad);
+        for (var i = 0; i < seedProfiles.length; i++) {
+          if (normalize(seedProfiles[i].name) === normalize(nombre)) {
+            profile = Object.assign({}, seedProfiles[i], {
+              city: seedProfiles[i].city || ciudad,
+            });
+            break;
+          }
+        }
+
+        function setCell(index, value) {
+          var cells = root.querySelectorAll(
+            ".pay-entity .mpa-table-data-row:not(.header) .mpa-table-data-td",
+          );
+          var cell = cells[index];
+          if (!cell) return;
+          var label = cell.querySelector(".mpa-table-data-td-label");
+          cell.textContent = "";
+          if (label) cell.appendChild(label);
+          cell.appendChild(document.createTextNode(value || "—"));
+        }
+        function esc(value) {
+          return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+        function fieldHtml(ref, index, mode) {
+          var id = "ref" + index;
+          var visible = mode === "BCS" ? "Ingresar " + ref.name : ref.name;
+          var main =
+            '<label class="pay-field" data-dynamic-ref><span>' +
+            esc(visible) +
+            '<span class="mandatory">*</span><i class="pay-info" title="' +
+            esc(ref.name) +
+            '">i</i></span><input name="' +
+            id +
+            '" data-ref="' +
+            id +
+            '" maxlength="' +
+            (ref.maxlength || 24) +
+            '" placeholder="Ingrese la referencia" required autocomplete="off" spellcheck="false" /></label>';
+          if (mode === "BCS") return main;
+          return (
+            main +
+            '<label class="pay-field" data-dynamic-ref><span>Confirmar ' +
+            esc(ref.name) +
+            '<span class="mandatory">*</span><i class="pay-info" title="Confirmación. ' +
+            esc(ref.name) +
+            '">i</i></span><input name="' +
+            id +
+            'Confirm" data-ref-confirm="' +
+            id +
+            '" maxlength="' +
+            (ref.maxlength || 24) +
+            '" placeholder="Ingrese la referencia" required autocomplete="off" spellcheck="false" /></label>'
+          );
+        }
+
+        if (nameEl) nameEl.textContent = profile.name;
+        document.title = profile.name + " | MiPagoAmigo";
+        setCell(0, profile.name);
+        setCell(1, profile.nit);
+        setCell(2, profile.address);
+        setCell(3, profile.city);
+        var mode = profile.refs[0] && profile.refs[0].collectionType === "BCS" ? "BCS" : "REC";
+        var refsForm = root.querySelector("#payStepRefs");
+        var refsGrid = root.querySelector("#payRefsGrid");
+        var continueRefs = root.querySelector("[data-continue-refs]");
+        if (refsForm) refsForm.setAttribute("data-collection", mode);
+        var amountField = refsGrid && refsGrid.querySelector("[data-amount-field]");
+        var amountSpacer = refsGrid && refsGrid.querySelector("[data-amount-spacer]");
+        var descriptionField = refsGrid && refsGrid.querySelector("[data-description-field]");
+        if (refsGrid) {
+          refsGrid.querySelectorAll("[data-dynamic-ref], [data-query-wrap]").forEach(function (node) {
+            node.remove();
+          });
+          refsGrid
+            .querySelectorAll("label.pay-field:not([data-amount-field]):not([data-description-field])")
+            .forEach(function (node) {
+              node.remove();
+            });
+          var mount = document.createElement("div");
+          if (mode === "BCS") {
+            mount.innerHTML =
+              fieldHtml(profile.refs[0], 0, "BCS") +
+              '<div class="pay-query-wrap" data-query-wrap><button class="btn-mpa-red" type="button" data-query-btn>Consultar</button></div>' +
+              profile.refs
+                .slice(1)
+                .map(function (ref, index) {
+                  return fieldHtml(ref, index + 1, "BCS");
+                })
+                .join("");
+            if (amountField) amountField.hidden = true;
+            if (amountSpacer) amountSpacer.hidden = true;
+            if (descriptionField) descriptionField.hidden = true;
+            if (continueRefs) continueRefs.disabled = true;
+          } else {
+            mount.innerHTML = profile.refs
+              .map(function (ref, index) {
+                return fieldHtml(ref, index, "REC");
+              })
+              .join("");
+            if (amountField) amountField.hidden = false;
+            if (amountSpacer) amountSpacer.hidden = false;
+            if (descriptionField) descriptionField.hidden = false;
+            if (continueRefs) continueRefs.disabled = false;
+          }
+          var first = amountField || refsGrid.firstChild;
+          Array.prototype.slice.call(mount.children).forEach(function (child) {
+            refsGrid.insertBefore(child, first);
+          });
+        }
+        root.setAttribute("data-ready", "true");
+      })();
+    </script>
+  ) : null
+}
+
 <script>
   import { formatCop, getPaymentProfile } from "../data/payment";
   import type { AgreementProfile, AgreementRef } from "../data/payment";
@@ -246,7 +447,8 @@ const { heading, entity, references, backHref, hydrateFromQuery = false } = Astr
     const heading = root.dataset.heading || "Pago de recibos y facturas";
     const refsGrid = root.querySelector("#payRefsGrid") as HTMLElement;
     const continueRefs = root.querySelector("[data-continue-refs]") as HTMLButtonElement;
-    let collectionType: "REC" | "BCS" = "REC";
+    let collectionType: "REC" | "BCS" =
+      refsForm.dataset.collection === "BCS" ? "BCS" : "REC";
     let queried = false;
 
     const state: Record<string, string> = {};
@@ -322,16 +524,21 @@ const { heading, entity, references, backHref, hydrateFromQuery = false } = Astr
       [...mount.children].forEach((child) => {
         refsGrid.insertBefore(child, first);
       });
-      root.style.visibility = "";
       root.dataset.ready = "true";
-      window.mpaHideLoader?.();
     }
 
     if (root.dataset.hydrate === "true") {
       const params = new URLSearchParams(window.location.search);
-      applyProfile(
-        getPaymentProfile(params.get("nombre") ?? "Convenio", params.get("ciudad") ?? ""),
+      const profile = getPaymentProfile(
+        params.get("nombre") ?? "Convenio",
+        params.get("ciudad") ?? "",
       );
+      if (root.dataset.ready === "true") {
+        collectionType = profile.refs[0]?.collectionType === "BCS" ? "BCS" : "REC";
+        refsForm.dataset.collection = collectionType;
+      } else {
+        applyProfile(profile);
+      }
     }
 
     function money(value: number) {

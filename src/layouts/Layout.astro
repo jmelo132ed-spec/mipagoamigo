@@ -10,7 +10,6 @@ type Props = {
   description?: string;
   active?: "about" | "faq" | "home";
   solidNav?: boolean;
-  bootLoader?: boolean;
 };
 
 const {
@@ -18,7 +17,6 @@ const {
   description = "Pague recibos y facturas desde casa, sin filas, a través del canal digital del Banco Caja Social.",
   active = "home",
   solidNav = false,
-  bootLoader = false,
 } = Astro.props;
 ---
 
@@ -41,7 +39,7 @@ const {
     </div>
     <ChatButton />
     <TermsModal />
-    <div id="loadingPanel" class="loading-panel" {...(bootLoader ? {} : { hidden: true })} aria-label="Cargando" role="status">
+    <div id="loadingPanel" class="loading-panel" hidden aria-label="Cargando" role="status">
       <div class="spinner mpa-loading">
         <div class="bounce1"></div>
         <div class="bounce2"></div>

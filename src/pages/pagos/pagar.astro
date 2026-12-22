@@ -1,22 +1,24 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import PaymentFlow from "../../components/PaymentFlow.astro";
+import { getPaymentProfile, profileToReferences } from "../../data/payment";
+
+const nombre = Astro.url.searchParams.get("nombre") ?? "Convenio";
+const ciudad = Astro.url.searchParams.get("ciudad") ?? "";
+const profile = getPaymentProfile(nombre, ciudad);
 ---
 
-<Layout title="Pago de recibos y facturas | MiPagoAmigo" solidNav bootLoader>
+<Layout title={`${profile.name} | MiPagoAmigo`} solidNav>
   <PaymentFlow
     hydrateFromQuery
     heading="Pago de recibos y facturas"
-    entity={{ name: "Convenio", nit: "", address: "", city: "" }}
-    references={[
-      {
-        id: "referencia",
-        label: "Referencia de pago",
-        confirmLabel: "Confirmar referencia de pago",
-        placeholder: "Ingrese la referencia",
-        maxlength: 24,
-      },
-    ]}
+    entity={{
+      name: profile.name,
+      nit: profile.nit,
+      address: profile.address,
+      city: profile.city,
+    }}
+    references={profileToReferences(profile)}
     backHref="/pagos"
   />
 </Layout>

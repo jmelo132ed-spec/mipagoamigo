@@ -163,3 +163,16 @@ export function getPaymentProfile(name: string, city = ""): AgreementProfile {
   }
   return inferProfile(name, city);
 }
+
+export function profileToReferences(profile: AgreementProfile): ReferenceField[] {
+  const bcs = profile.refs[0]?.collectionType === "BCS";
+  return profile.refs.map((ref, index) => ({
+    id: `ref${index}`,
+    label: bcs ? `Ingresar ${ref.name}` : ref.name,
+    confirmLabel: `Confirmar ${ref.name}`,
+    placeholder: "Ingrese la referencia",
+    maxlength: ref.maxlength || 24,
+    confirm: !bcs,
+    collectionType: ref.collectionType,
+  }));
+}

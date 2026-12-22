@@ -1,19 +1,22 @@
 ---
 import { homeSlides } from "../data/mockData";
+
+const reel = [homeSlides[homeSlides.length - 1], ...homeSlides, homeSlides[0]];
 ---
 
 <div class="home-carousel" data-carousel>
-  <div class="home-slides">
+  <div class="home-slides" data-track>
     {
-      homeSlides.map((slide, index) => (
+      reel.map((slide, index) => (
         <a
-          class:list={["home-slide", { "is-active": index === 0 }]}
+          class="home-slide"
           href={slide.href}
           target={slide.external ? "_blank" : undefined}
           rel={slide.external ? "noreferrer" : undefined}
-          data-slide
+          tabindex={index === 1 ? 0 : -1}
+          data-reel-index={index}
         >
-          <img src={slide.src} alt={slide.alt} />
+          <img src={slide.src} alt={slide.alt} draggable="false" />
         </a>
       ))
     }
@@ -48,72 +51,75 @@ import { homeSlides } from "../data/mockData";
 
 <script>
   const root = document.querySelector("[data-carousel]");
-  if (root) {
-    const slides = [...root.querySelectorAll("[data-slide]")];
+  const track = root?.querySelector<HTMLElement>("[data-track]");
+  if (root && track) {
     const dots = [...root.querySelectorAll("[data-dot]")];
-    const duration = 600;
-    let index = 0;
+    const realCount = dots.length;
+    const duration = 900;
+    let pos = 1;
     let animating = false;
     let timer: number | undefined;
 
-    function clearSlideState(slide: Element) {
-      slide.classList.remove("is-active", "is-next", "is-prev", "is-start", "is-end");
+    function realIndex(position: number) {
+      return (position - 1 + realCount) % realCount;
     }
 
-    function go(to: number, direction: 1 | -1) {
-      const next = (to + slides.length) % slides.length;
-      if (animating || next === index) return;
+    function paintDots(position: number) {
+      const current = realIndex(position);
+      dots.forEach((dot, i) => dot.classList.toggle("is-active", i === current));
+      track.querySelectorAll<HTMLElement>(".home-slide").forEach((slide, i) => {
+        slide.tabIndex = i === position ? 0 : -1;
+      });
+    }
 
+    function setPos(next: number, animate: boolean) {
+      track.style.transition = animate ? `transform ${duration}ms ease-in-out` : "none";
+      track.style.transform = `translate3d(-${next * 100}%, 0, 0)`;
+      pos = next;
+      paintDots(pos);
+    }
+
+    function go(next: number) {
+      if (animating) return;
       animating = true;
-      const current = slides[index];
-      const incoming = slides[next];
-      const fromRight = direction === 1;
-
-      incoming.classList.add(fromRight ? "is-next" : "is-prev");
-      incoming.getBoundingClientRect();
-      current.classList.add(fromRight ? "is-start" : "is-end");
-      incoming.classList.add(fromRight ? "is-start" : "is-end");
-
-      window.setTimeout(() => {
-        clearSlideState(current);
-        clearSlideState(incoming);
-        incoming.classList.add("is-active");
-        index = next;
-        dots.forEach((dot, i) => dot.classList.toggle("is-active", i === index));
-        animating = false;
-      }, duration);
+      setPos(next, true);
     }
+
+    track.addEventListener("transitionend", (event) => {
+      if (event.target !== track || event.propertyName !== "transform") return;
+      if (pos === 0) {
+        setPos(realCount, false);
+      } else if (pos === realCount + 1) {
+        setPos(1, false);
+      }
+      animating = false;
+    });
 
     function play() {
       window.clearInterval(timer);
-      timer = window.setInterval(() => go(index + 1, 1), 5000);
-    }
-
-    function pause() {
-      window.clearInterval(timer);
+      timer = window.setInterval(() => go(pos + 1), 5000);
     }
 
     root.querySelector("[data-prev]")?.addEventListener("click", (event) => {
       event.preventDefault();
-      go(index - 1, -1);
+      go(pos - 1);
       play();
     });
     root.querySelector("[data-next]")?.addEventListener("click", (event) => {
       event.preventDefault();
-      go(index + 1, 1);
+      go(pos + 1);
       play();
     });
     dots.forEach((dot) => {
       dot.addEventListener("click", () => {
-        const target = Number((dot as HTMLElement).dataset.dot);
-        if (target === index) return;
-        go(target, target > index ? 1 : -1);
+        const target = Number((dot as HTMLElement).dataset.dot) + 1;
+        if (target === pos) return;
+        go(target);
         play();
       });
     });
 
-    root.addEventListener("mouseenter", pause);
-    root.addEventListener("mouseleave", play);
+    setPos(1, false);
     play();
   }
 </script>

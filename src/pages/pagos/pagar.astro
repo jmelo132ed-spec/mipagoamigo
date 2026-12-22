@@ -1,55 +1,47 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import PaymentFlow from "../../components/PaymentFlow.astro";
 ---
 
 <Layout title="Pago de recibos y facturas | MiPagoAmigo">
   <div class="hero">
     <img src="/images/hero-banner.jpg" alt="Pago de recibos y facturas" />
   </div>
-  <section class="search-section page-copy">
-    <h2 id="agreementTitle">Convenio</h2>
-    <p id="agreementMeta" class="hint"></p>
-    <p>
-      En el portal original este paso pide la referencia de pago y continúa hacia PSE. Esta réplica
-      consulta convenios reales y se detiene antes de cualquier débito.
-    </p>
-    <form class="max-w-xl mt-6" onsubmit="return false;">
-      <label class="block mb-2" for="reference">Referencia de pago</label>
-      <input
-        id="reference"
-        class="search-input w-full border-l-2"
-        maxlength="40"
-        placeholder="Referencia de pago"
-      />
-      <button
-        type="button"
-        class="mt-5 bg-[#da1a35] text-white px-8 py-3 text-[17px] rounded-[4px] hover:bg-[#af0a22]"
-        data-demo-pay
-      >
-        Continuar
-      </button>
-      <p id="demoNote" class="status-msg error mt-4" hidden>
-        Esta réplica no procesa pagos ni envía datos a entidades financieras.
-      </p>
-    </form>
-    <p class="mt-8">
-      <a class="categories-link" href="/pagos">Volver a la búsqueda</a>
-    </p>
-  </section>
+  <PaymentFlow
+    heading="Pago de recibos y facturas"
+    entity={{ name: "Convenio", nit: "", address: "", city: "" }}
+    references={[
+      {
+        id: "referencia",
+        label: "Referencia de pago",
+        confirmLabel: "Confirmar referencia de pago",
+        maxlength: 40,
+      },
+    ]}
+    backHref="/pagos"
+  />
 </Layout>
 
 <script>
   const params = new URLSearchParams(window.location.search);
   const name = params.get("nombre") ?? "Convenio";
-  const category = params.get("categoria") ?? "";
   const city = params.get("ciudad") ?? "";
-  const title = document.getElementById("agreementTitle");
-  const meta = document.getElementById("agreementMeta");
-  if (title) title.textContent = name;
-  if (meta) meta.textContent = [category, city].filter(Boolean).join(" · ");
+  const nit = params.get("nit") ?? "";
+  const address = params.get("direccion") ?? "";
   document.title = `${name} | MiPagoAmigo`;
-  document.querySelector("[data-demo-pay]")?.addEventListener("click", () => {
-    const note = document.getElementById("demoNote");
-    if (note) note.hidden = false;
-  });
+  const title = document.querySelector("[data-entity-name]");
+  if (title) title.textContent = name;
+  const cells = document.querySelectorAll(".pay-entity .mpa-table-data-row:not(.header) .mpa-table-data-td");
+  const setCell = (index: number, value: string) => {
+    const cell = cells[index] as HTMLElement | undefined;
+    if (!cell) return;
+    const label = cell.querySelector(".mpa-table-data-td-label");
+    cell.textContent = "";
+    if (label) cell.append(label);
+    cell.append(document.createTextNode(value || "—"));
+  };
+  setCell(0, name);
+  setCell(1, nit);
+  setCell(2, address);
+  setCell(3, city);
 </script>

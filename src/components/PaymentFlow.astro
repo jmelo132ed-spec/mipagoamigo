@@ -1,0 +1,307 @@
+---
+import type { PayEntity, ReferenceField } from "../data/payment";
+import { pseBanks } from "../data/payment";
+
+type Props = {
+  heading: string;
+  entity: PayEntity;
+  references: ReferenceField[];
+  backHref: string;
+};
+
+const { heading, entity, references, backHref } = Astro.props;
+---
+
+<section class="pay-page" data-pay-flow>
+  <h2>{heading}</h2>
+  <p class="pay-subtitle" data-entity-name>{entity.name}</p>
+  <p class="pay-required-note">Los datos marcados con un asterisco (*) son requeridos</p>
+
+  <div class="mpa-table-data pay-entity">
+    <div class="mpa-table-data-row header">
+      <div class="mpa-table-data-th">Nombre del convenio</div>
+      <div class="mpa-table-data-th">NIT</div>
+      <div class="mpa-table-data-th">Dirección</div>
+      <div class="mpa-table-data-th">Ciudad</div>
+    </div>
+    <div class="mpa-table-data-row">
+      <div class="mpa-table-data-td">
+        <span class="mpa-table-data-td-label">Nombre del convenio</span>
+        {entity.name}
+      </div>
+      <div class="mpa-table-data-td">
+        <span class="mpa-table-data-td-label">NIT</span>
+        {entity.nit || "—"}
+      </div>
+      <div class="mpa-table-data-td">
+        <span class="mpa-table-data-td-label">Dirección</span>
+        {entity.address || "—"}
+      </div>
+      <div class="mpa-table-data-td">
+        <span class="mpa-table-data-td-label">Ciudad</span>
+        {entity.city || "—"}
+      </div>
+    </div>
+  </div>
+
+  <form id="payStepRefs" class="pay-step" data-step="refs">
+    <div class="pay-grid">
+      {
+        references.map((field) => (
+          <>
+            <label class="pay-field">
+              <span>
+                {field.label} <em>*</em>
+              </span>
+              <input
+                name={field.id}
+                maxlength={field.maxlength ?? 40}
+                value={field.value ?? ""}
+                readonly={field.readonly}
+                required
+                autocomplete="off"
+              />
+            </label>
+            <label class="pay-field">
+              <span>
+                {field.confirmLabel} <em>*</em>
+              </span>
+              <input
+                name={`${field.id}Confirm`}
+                maxlength={field.maxlength ?? 40}
+                value={field.readonly ? field.value ?? "" : ""}
+                readonly={field.readonly}
+                required
+                autocomplete="off"
+              />
+            </label>
+          </>
+        ))
+      }
+      <label class="pay-field">
+        <span>Valor a pagar <em>*</em></span>
+        <input name="amount" inputmode="decimal" placeholder="0,00" required autocomplete="off" />
+      </label>
+      <div></div>
+      <label class="pay-field pay-field-wide">
+        <span>Descripción (opcional, máximo 100 caracteres)</span>
+        <input name="description" maxlength="100" placeholder="Ingrese la descripción" autocomplete="off" />
+      </label>
+    </div>
+    <p class="pay-error" data-error-refs hidden></p>
+    <div class="pay-actions">
+      <a class="btn-mpa-gray" href={backHref}>Cancelar</a>
+      <button class="btn-mpa-red" type="submit">Continuar</button>
+    </div>
+  </form>
+
+  <form id="payStepMethod" class="pay-step" data-step="method" hidden>
+    <h3 class="pay-block-title">Información del pago</h3>
+    <dl class="pay-summary" data-summary></dl>
+    <p class="pay-amount-line">Valor a pagar <strong data-amount-view></strong></p>
+
+    <div class="pay-method-row">
+      <label class="pay-field">
+        <span>Medio de pago <em>*</em></span>
+        <select name="method" required>
+          <option value="">Seleccionar una opción</option>
+          <option value="PSE">PSE</option>
+          <option value="BCS">Banco Caja Social</option>
+        </select>
+      </label>
+      <div class="pse-help">
+        <p>
+          Realice sus pagos desde cualquier entidad financiera, a través del botón de PSE (Pagos
+          Seguros en Línea). Si su cuenta es del Banco Caja Social será direccionado al portal
+          transaccional.
+        </p>
+        <p>
+          Para el caso de transacciones con cargo a cuentas corrientes y/o de ahorros (PSE), es
+          necesario que el titular de la cuenta solicite en su entidad financiera claves y
+          autorización para realizar operaciones a través de internet.
+        </p>
+      </div>
+    </div>
+
+    <div class="pay-person" data-pse-extra hidden>
+      <p class="pay-block-title">Seleccione el tipo de persona y el banco por el cual desea efectuar el pago</p>
+      <div class="pay-radios">
+        <label><input type="radio" name="person" value="natural" checked /> Persona natural</label>
+        <label><input type="radio" name="person" value="juridica" /> Persona jurídica</label>
+      </div>
+      <label class="pay-field">
+        <span>Banco <em>*</em></span>
+        <select name="bank">
+          <option value="">Seleccionar una opción</option>
+          {pseBanks.map((bank) => <option value={bank}>{bank}</option>)}
+        </select>
+      </label>
+    </div>
+
+    <h3 class="pay-block-title">Información para recibir notificación de pago <em>*</em></h3>
+    <div class="pay-grid">
+      <label class="pay-field">
+        <span>Email <em>*</em></span>
+        <input name="email" type="email" required autocomplete="email" />
+      </label>
+      <label class="pay-field">
+        <span>Celular <em>*</em></span>
+        <input name="phone" inputmode="numeric" maxlength="10" required autocomplete="tel" />
+      </label>
+    </div>
+    <p class="pay-error" data-error-method hidden></p>
+    <div class="pay-actions">
+      <button class="btn-mpa-gray" type="button" data-back="refs">Volver</button>
+      <a class="btn-mpa-gray" href={backHref}>Cancelar</a>
+      <button class="btn-mpa-red" type="submit">Continuar</button>
+    </div>
+  </form>
+
+  <div id="payStepConfirm" class="pay-step" data-step="confirm" hidden>
+    <h3 class="pay-block-title">Confirme los datos suministrados para realizar su pago</h3>
+    <dl class="pay-summary" data-confirm></dl>
+    <p class="pay-error" data-error-confirm hidden></p>
+    <div class="pay-actions">
+      <button class="btn-mpa-gray" type="button" data-back="method">Volver</button>
+      <a class="btn-mpa-gray" href={backHref}>Cancelar</a>
+      <button class="btn-mpa-red" type="button" data-pay>Pagar</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { formatCop } from "../data/payment";
+
+  const root = document.querySelector("[data-pay-flow]") as HTMLElement | null;
+  if (root) {
+    const refsForm = root.querySelector("#payStepRefs") as HTMLFormElement;
+    const methodForm = root.querySelector("#payStepMethod") as HTMLFormElement;
+    const confirmStep = root.querySelector("#payStepConfirm") as HTMLElement;
+    const summary = root.querySelector("[data-summary]") as HTMLElement;
+    const confirm = root.querySelector("[data-confirm]") as HTMLElement;
+    const amountView = root.querySelector("[data-amount-view]") as HTMLElement;
+    const pseExtra = root.querySelector("[data-pse-extra]") as HTMLElement;
+    const methodSelect = methodForm.querySelector('[name="method"]') as HTMLSelectElement;
+    const bankSelect = methodForm.querySelector('[name="bank"]') as HTMLSelectElement;
+    const errorRefs = root.querySelector("[data-error-refs]") as HTMLElement;
+    const errorMethod = root.querySelector("[data-error-method]") as HTMLElement;
+    const errorConfirm = root.querySelector("[data-error-confirm]") as HTMLElement;
+
+    const state: Record<string, string> = {};
+
+    function showStep(name: string) {
+      root.querySelectorAll(".pay-step").forEach((step) => {
+        (step as HTMLElement).hidden = step.getAttribute("data-step") !== name;
+      });
+    }
+
+    function parseAmount(raw: string) {
+      const normalized = raw.replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
+      const value = Number(normalized);
+      return Number.isFinite(value) ? value : NaN;
+    }
+
+    function setError(node: HTMLElement, message: string) {
+      node.hidden = !message;
+      node.textContent = message;
+    }
+
+    function renderDl(target: HTMLElement, rows: Array<[string, string]>) {
+      target.innerHTML = rows
+        .map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`)
+        .join("");
+    }
+
+    refsForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(refsForm);
+      const pairs = [...refsForm.querySelectorAll("input[name]:not([name$='Confirm']):not([name=amount]):not([name=description])")] as HTMLInputElement[];
+      for (const input of pairs) {
+        const confirmInput = refsForm.querySelector(`[name="${input.name}Confirm"]`) as HTMLInputElement | null;
+        if (!input.value.trim()) {
+          setError(errorRefs, "Complete los datos marcados con asterisco.");
+          return;
+        }
+        if (confirmInput && input.value.trim() !== confirmInput.value.trim()) {
+          setError(errorRefs, "La referencia y su confirmación no coinciden.");
+          return;
+        }
+        state[input.name] = input.value.trim();
+        const label = (input.closest("label")?.querySelector("span")?.textContent ?? input.name).replace("*", "").trim();
+        state[`${input.name}Label`] = label;
+      }
+      const amount = parseAmount(String(data.get("amount") ?? ""));
+      if (!amount || amount <= 0) {
+        setError(errorRefs, "Ingrese un valor a pagar mayor a cero.");
+        return;
+      }
+      state.amount = String(amount);
+      state.description = String(data.get("description") ?? "").trim();
+      setError(errorRefs, "");
+
+      const rows: Array<[string, string]> = pairs.map((input) => [state[`${input.name}Label`], state[input.name]]);
+      if (state.description) rows.push(["Descripción del pago", state.description]);
+      renderDl(summary, rows);
+      amountView.textContent = formatCop(amount);
+      showStep("method");
+    });
+
+    methodSelect.addEventListener("change", () => {
+      pseExtra.hidden = methodSelect.value !== "PSE";
+      bankSelect.required = methodSelect.value === "PSE";
+    });
+
+    methodForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!methodSelect.value) {
+        setError(errorMethod, "Seleccione el medio de pago.");
+        return;
+      }
+      if (methodSelect.value === "PSE" && !bankSelect.value) {
+        setError(errorMethod, "Seleccione el banco desde el cual va a pagar.");
+        return;
+      }
+      const email = (methodForm.querySelector('[name="email"]') as HTMLInputElement).value.trim();
+      const phone = (methodForm.querySelector('[name="phone"]') as HTMLInputElement).value.trim();
+      if (!email || !phone) {
+        setError(errorMethod, "Ingrese el correo y el celular para la notificación.");
+        return;
+      }
+      if (!/^\d{10}$/.test(phone)) {
+        setError(errorMethod, "El celular debe tener 10 dígitos.");
+        return;
+      }
+      state.method = methodSelect.value === "PSE" ? `PSE · ${bankSelect.value}` : "Banco Caja Social";
+      state.email = email;
+      state.phone = phone;
+      setError(errorMethod, "");
+
+      const rows: Array<[string, string]> = [
+        ["Convenio", (root.querySelector("[data-entity-name]") as HTMLElement).textContent ?? ""],
+      ];
+      for (const input of [...refsForm.querySelectorAll("input[name]:not([name$='Confirm']):not([name=amount]):not([name=description])")] as HTMLInputElement[]) {
+        rows.push([state[`${input.name}Label`], state[input.name]]);
+      }
+      if (state.description) rows.push(["Descripción", state.description]);
+      rows.push(["Valor a pagar", formatCop(Number(state.amount))]);
+      rows.push(["Medio de pago", state.method]);
+      rows.push(["Email", state.email]);
+      rows.push(["Celular", state.phone]);
+      renderDl(confirm, rows);
+      showStep("confirm");
+    });
+
+    root.querySelectorAll("[data-back]").forEach((button) => {
+      button.addEventListener("click", () => {
+        showStep((button as HTMLElement).dataset.back ?? "refs");
+      });
+    });
+
+    root.querySelector("[data-pay]")?.addEventListener("click", () => {
+      setError(
+        errorConfirm,
+        "Esta réplica muestra la información para el pago igual que el original y se detiene aquí. No envía datos a PSE ni debita recursos.",
+      );
+    });
+  }
+</script>

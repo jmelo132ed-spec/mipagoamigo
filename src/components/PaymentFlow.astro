@@ -247,6 +247,13 @@ const { heading, entity, references, backHref } = Astro.props;
       else title.textContent = heading;
     }
 
+    async function goStep(name: string) {
+      await window.mpaWithLoader(() => {
+        showStep(name);
+        window.scrollTo({ top: 0 });
+      });
+    }
+
     function parseAmount(raw: string) {
       const normalized = raw.replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
       const value = Number(normalized);
@@ -311,8 +318,7 @@ const { heading, entity, references, backHref } = Astro.props;
         descriptionLine.textContent = "";
       }
       amountView.textContent = money(amount);
-      showStep("method");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      void goStep("method");
     });
 
     methodSelect.addEventListener("change", () => {
@@ -357,22 +363,29 @@ const { heading, entity, references, backHref } = Astro.props;
       rows.push(["Email", state.email]);
       if (state.phone) rows.push(["Celular", state.phone]);
       renderDl(confirm, rows);
-      showStep("confirm");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      void goStep("confirm");
     });
 
     root.querySelectorAll("[data-back]").forEach((button) => {
       button.addEventListener("click", () => {
-        showStep((button as HTMLElement).dataset.back ?? "refs");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        void goStep((button as HTMLElement).dataset.back ?? "refs");
+      });
+    });
+
+    root.querySelectorAll("a[href]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        window.mpaNavigate((link as HTMLAnchorElement).href);
       });
     });
 
     root.querySelector("[data-pay]")?.addEventListener("click", () => {
-      setError(
-        errorConfirm,
-        "En el portal original este botón abre PSE. Esta réplica no envía datos a ACH ni debita recursos.",
-      );
+      void window.mpaWithLoader(() => {
+        setError(
+          errorConfirm,
+          "En el portal original este botón abre PSE. Esta réplica no envía datos a ACH ni debita recursos.",
+        );
+      });
     });
   }
 </script>

@@ -217,25 +217,27 @@ import CategoryCard from "./CategoryCard.astro";
     suggest.classList.remove("is-open");
     suggest.innerHTML = "";
     page = nextPage;
-    results.hidden = false;
     categoryHint.hidden = true;
     grid.hidden = true;
     grid.classList.remove("is-open");
     syncClear();
     resultQuery.textContent = name.trim() || "Todos los convenios y empresas";
-    const data = await searchAgreements(name, categoryId, page);
-    if (!data.total) {
-      emptyResults.hidden = false;
-      resultTable.hidden = true;
-      resultBody.innerHTML = "";
-      pager.hidden = true;
-      pager.innerHTML = "";
-      return;
-    }
-    emptyResults.hidden = true;
-    resultTable.hidden = false;
-    renderRows(data.items);
-    renderPager(data.page, data.pageCount);
+    await window.mpaWithLoader(async () => {
+      const data = await searchAgreements(name, categoryId, page);
+      results.hidden = false;
+      if (!data.total) {
+        emptyResults.hidden = false;
+        resultTable.hidden = true;
+        resultBody.innerHTML = "";
+        pager.hidden = true;
+        pager.innerHTML = "";
+      } else {
+        emptyResults.hidden = true;
+        resultTable.hidden = false;
+        renderRows(data.items);
+        renderPager(data.page, data.pageCount);
+      }
+    });
   }
 
   form.addEventListener("submit", (event) => {
@@ -271,6 +273,13 @@ import CategoryCard from "./CategoryCard.astro";
     if (!form.contains(event.target as Node)) {
       suggest.classList.remove("is-open");
     }
+  });
+
+  resultBody.addEventListener("click", (event) => {
+    const link = (event.target as HTMLElement).closest("a[href]") as HTMLAnchorElement | null;
+    if (!link) return;
+    event.preventDefault();
+    window.mpaNavigate(link.href);
   });
 
   pager.addEventListener("click", (event) => {

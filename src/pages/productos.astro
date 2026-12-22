@@ -104,7 +104,9 @@ import { cajaSocial } from "../data/payment";
       confirmInput.value = number;
       confirmInput.readOnly = true;
     }
-    pay.hidden = false;
-    pay.scrollIntoView({ behavior: "smooth", block: "start" });
+    void window.mpaWithLoader(() => {
+      pay.hidden = false;
+      pay.scrollIntoView({ block: "start" });
+    });
   });
 </script>

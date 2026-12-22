@@ -39,5 +39,54 @@ const {
     </div>
     <ChatButton />
     <TermsModal />
+    <div id="loadingPanel" class="loading-panel" hidden aria-label="Cargando" role="status">
+      <div class="spinner mpa-loading">
+        <div class="bounce1"></div>
+        <div class="bounce2"></div>
+        <div class="bounce3"></div>
+      </div>
+    </div>
+    <script is:inline>
+      (function () {
+        function panel() {
+          return document.getElementById("loadingPanel");
+        }
+        window.mpaShowLoader = function () {
+          var el = panel();
+          if (el) el.hidden = false;
+        };
+        window.mpaHideLoader = function () {
+          var el = panel();
+          if (el) el.hidden = true;
+        };
+        window.mpaWithLoader = function (work, delayMs) {
+          window.mpaShowLoader();
+          return Promise.resolve()
+            .then(function () {
+              return work ? work() : undefined;
+            })
+            .then(function () {
+              return new Promise(function (resolve) {
+                setTimeout(resolve, delayMs == null ? 800 : delayMs);
+              });
+            })
+            .then(
+              function () {
+                window.mpaHideLoader();
+              },
+              function (err) {
+                window.mpaHideLoader();
+                throw err;
+              },
+            );
+        };
+        window.mpaNavigate = function (href, delayMs) {
+          window.mpaShowLoader();
+          setTimeout(function () {
+            window.location.href = href;
+          }, delayMs == null ? 800 : delayMs);
+        };
+      })();
+    </script>
   </body>
 </html>

@@ -1580,6 +1580,55 @@ a {
   cursor: not-allowed;
 }
 
+.loading-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgb(0 0 0 / 0.5);
+}
+
+.loading-panel[hidden] {
+  display: none !important;
+}
+
+.spinner.mpa-loading {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 120px;
+  text-align: center;
+}
+
+.spinner > div {
+  width: 36px;
+  height: 36px;
+  background-color: #0071bb;
+  border-radius: 100%;
+  display: inline-block;
+  animation: sk-bouncedelay 1.4s infinite ease-in-out both;
+}
+
+.spinner .bounce1 {
+  animation-delay: -0.32s;
+}
+
+.spinner .bounce2 {
+  animation-delay: -0.16s;
+}
+
+@keyframes sk-bouncedelay {
+  0%,
+  80%,
+  100% {
+    transform: scale(0);
+  }
+
+  40% {
+    transform: scale(1);
+  }
+}
+
 @media (max-width: 767px) {
   .pay-page {
     padding: 24px 16px 40px;

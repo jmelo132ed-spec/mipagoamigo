@@ -6,3 +6,10 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+interface Window {
+  mpaShowLoader: () => void;
+  mpaHideLoader: () => void;
+  mpaWithLoader: (work?: () => void | Promise<void>, delayMs?: number) => Promise<void>;
+  mpaNavigate: (href: string, delayMs?: number) => void;
+}

@@ -15,14 +15,19 @@ import CategoryCard from "./CategoryCard.astro";
           <path d="M16 16.5 20.5 21" stroke="white" stroke-width="2" stroke-linecap="round"></path>
         </svg>
       </button>
-      <input
-        id="searchbox"
-        class="search-input"
-        name="name"
-        maxlength="100"
-        placeholder={siteCopy.searchPlaceholder}
-        autofocus
-      />
+      <div class="search-field">
+        <input
+          id="searchbox"
+          class="search-input"
+          name="name"
+          maxlength="100"
+          placeholder={siteCopy.searchPlaceholder}
+          autofocus
+        />
+        <button type="button" id="clearSearch" class="search-clear" hidden aria-label="Limpiar búsqueda">
+          ×
+        </button>
+      </div>
     </div>
     <div id="suggest" class="suggest" role="listbox"></div>
   </form>
@@ -55,10 +60,10 @@ import CategoryCard from "./CategoryCard.astro";
 
   <div id="results" class="results" hidden>
     <p class="search-result-head">
-      Resultado de búsqueda:
-      <strong id="resultQuery"></strong>
-      <a class="categories-link" href="/pagos" id="cancelSearch">Cancelar</a>
+      Resultado de búsqueda: <strong id="resultQuery"></strong>
+      <a class="red-underline-anchor" href="/pagos" id="cancelSearch">Cancelar</a>
     </p>
+    <hr class="search-result-rule" />
     <div id="emptyResults" class="empty-results" hidden>
       <strong>No existen resultados para esta búsqueda</strong>
     </div>
@@ -96,6 +101,7 @@ import CategoryCard from "./CategoryCard.astro";
   const clearCategory = document.getElementById("clearCategory") as HTMLButtonElement;
   const categoryHint = document.getElementById("categoryHint") as HTMLDivElement;
   const cancelSearch = document.getElementById("cancelSearch") as HTMLAnchorElement;
+  const clearSearch = document.getElementById("clearSearch") as HTMLButtonElement;
 
   let categoryId: number | null = null;
   let debounce: number | undefined;
@@ -142,7 +148,7 @@ import CategoryCard from "./CategoryCard.astro";
             ${escapeHtml(item.city)}
           </div>
           <div class="mpa-table-data-td pagar-btn-td">
-            <a href="${href}">Pagar</a>
+            <a class="pagar-link" href="${href}">Pagar</a>
           </div>
         </div>`;
       })
@@ -176,19 +182,33 @@ import CategoryCard from "./CategoryCard.astro";
       items.push(`<li class="PagedList-skipToNext"><a data-page="${current + 1}">Siguiente</a></li>`);
       items.push(`<li class="PagedList-skipToLast"><a data-page="${pageCount}">Último</a></li>`);
     }
-    pager.innerHTML = `<ul class="pagination">${items.join("")}</ul>`;
+    pager.innerHTML = `<span class="page-label">Página ${current} de ${pageCount}</span><ul class="pagination">${items.join("")}</ul>`;
+  }
+
+  function highlightMatch(text: string, query: string) {
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (!escaped) return escapeHtml(text);
+    return escapeHtml(text).replace(new RegExp(`(${escaped})`, "ig"), "<b>$1</b>");
   }
 
   function renderSuggest(items: string[]) {
-    if (!items.length || !input.value.trim()) {
+    const query = input.value.trim();
+    if (!items.length || !query) {
       suggest.classList.remove("is-open");
       suggest.innerHTML = "";
       return;
     }
     suggest.innerHTML = items
-      .map((item) => `<button type="button" role="option" data-name="${item.replaceAll('"', "&quot;")}">${item}</button>`)
+      .map(
+        (item) =>
+          `<button type="button" role="option" data-name="${item.replaceAll('"', "&quot;")}">${highlightMatch(item, query)}</button>`,
+      )
       .join("");
     suggest.classList.add("is-open");
+  }
+
+  function syncClear() {
+    clearSearch.hidden = !input.value;
   }
 
   async function runSearch(name: string, nextPage = 1) {
@@ -198,6 +218,10 @@ import CategoryCard from "./CategoryCard.astro";
     suggest.innerHTML = "";
     page = nextPage;
     results.hidden = false;
+    categoryHint.hidden = true;
+    grid.hidden = true;
+    grid.classList.remove("is-open");
+    syncClear();
     resultQuery.textContent = name.trim() || "Todos los convenios y empresas";
     const data = await searchAgreements(name, categoryId, page);
     if (!data.total) {
@@ -221,6 +245,7 @@ import CategoryCard from "./CategoryCard.astro";
 
   input.addEventListener("input", () => {
     window.clearTimeout(debounce);
+    syncClear();
     const value = input.value.trim();
     if (value.length < 1) {
       suggest.classList.remove("is-open");
@@ -255,11 +280,23 @@ import CategoryCard from "./CategoryCard.astro";
     void runSearch(input.value, Number(link.dataset.page));
   });
 
-  cancelSearch.addEventListener("click", (event) => {
-    event.preventDefault();
+  function resetSearch() {
     input.value = "";
     results.hidden = true;
     suggest.classList.remove("is-open");
+    suggest.innerHTML = "";
+    if (!categoryId) categoryHint.hidden = false;
+    syncClear();
+  }
+
+  cancelSearch.addEventListener("click", (event) => {
+    event.preventDefault();
+    resetSearch();
+  });
+
+  clearSearch.addEventListener("click", () => {
+    resetSearch();
+    input.focus();
   });
 
   showCategories.addEventListener("click", (event) => {
@@ -286,5 +323,8 @@ import CategoryCard from "./CategoryCard.astro";
     activeCategory.hidden = true;
     categoryHint.hidden = false;
     results.hidden = true;
+    syncClear();
   });
+
+  syncClear();
 </script>

@@ -39,6 +39,18 @@ const catalog: SearchHit[] = (agreementsCatalog as CatalogRow[]).map((item) => (
 
 const catalogByName = new Map(catalog.map((item) => [normalize(item.name), item]));
 
+for (const item of [
+  {
+    id: 17638,
+    name: "EDIFICIO MARIA CLARA PH",
+    categoryId: 7,
+    categoryName: "CONJUNTOS RESIDENCIALES",
+    city: "BOGOTA",
+  },
+] satisfies SearchHit[]) {
+  if (!catalogByName.has(normalize(item.name))) catalogByName.set(normalize(item.name), item);
+}
+
 function decode(value: string) {
   return value
     .replaceAll("&amp;", "&")
@@ -56,14 +68,65 @@ export function normalize(value: string) {
     .trim();
 }
 
+function inferCategory(name: string): { categoryId: number; categoryName: string } | null {
+  const n = normalize(name);
+  if (
+    /\b(edificio|conjunto|condominio|urbanizacion|agrup|admon|administ|propiedad horizontal)\b/.test(n) ||
+    n.endsWith(" ph") ||
+    n.includes(" ph ") ||
+    n.endsWith(" p.h") ||
+    n.endsWith(" p.h.")
+  ) {
+    return { categoryId: 7, categoryName: "CONJUNTOS RESIDENCIALES" };
+  }
+  if (/\b(colegio|universidad|instituto|escuela|jardin|kinder|pension)\b/.test(n)) {
+    return { categoryId: 8, categoryName: "ENTIDADES EDUCATIVAS" };
+  }
+  if (/\b(inmobiliaria|arrendamiento|bienes raices)\b/.test(n)) {
+    return { categoryId: 5, categoryName: "INMOBILIARIAS" };
+  }
+  if (/\b(notaria)\b/.test(n)) {
+    return { categoryId: 13, categoryName: "NOTARIAS" };
+  }
+  if (/\b(eps|salud|clinica|hospital|ips)\b/.test(n)) {
+    return { categoryId: 4, categoryName: "SALUD" };
+  }
+  if (/\b(seguro|fiducia|soat)\b/.test(n)) {
+    return { categoryId: 14, categoryName: "SEGUROS Y FIDUCIARIA" };
+  }
+  if (/\b(acueducto|energia|gas|aseo|alcantarillado|esp)\b/.test(n)) {
+    return { categoryId: 1, categoryName: "SERVICIOS PUBLICOS" };
+  }
+  if (/\b(impuesto|predial|hacienda|dian|runt|transito)\b/.test(n)) {
+    return { categoryId: 6, categoryName: "IMPUESTOS Y PAGOS OFICIALES" };
+  }
+  if (/\b(claro|movistar|tigo|etb|directv|wom|internet|television|celular)\b/.test(n)) {
+    return { categoryId: 2, categoryName: "CELULARES, INTERNET Y TELEVISION" };
+  }
+  if (/\b(constructora|proyecto)\b/.test(n)) {
+    return { categoryId: 11, categoryName: "CONSTRUCTORAS" };
+  }
+  if (/\b(viaje|turismo|hotel)\b/.test(n)) {
+    return { categoryId: 12, categoryName: "VIAJES Y TURISMO" };
+  }
+  if (/\b(transporte|terminal|sitp)\b/.test(n)) {
+    return { categoryId: 9, categoryName: "TRANSPORTE PUBLICO Y DE CARGA" };
+  }
+  if (/\b(fundacion|gremio|asociacion|cooperativa|fondo)\b/.test(n)) {
+    return { categoryId: 10, categoryName: "GREMIOS Y FUNDACIONES" };
+  }
+  return null;
+}
+
 function toHit(name: string): SearchHit {
   const extra = catalogByName.get(normalize(name));
   if (extra) return extra;
+  const inferred = inferCategory(name);
   return {
     id: null,
     name,
-    categoryId: null,
-    categoryName: "",
+    categoryId: inferred?.categoryId ?? 15,
+    categoryName: inferred?.categoryName ?? "OTROS",
     city: "",
   };
 }

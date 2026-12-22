@@ -340,6 +340,149 @@ a {
   background-image: var(--icon-hover) !important;
 }
 
+.search-result-head {
+  margin: 28px 0 16px;
+  padding-top: 18px;
+  border-top: 1px solid #dbdbdb;
+  font-size: 15px;
+  color: #747373;
+}
+
+.search-result-head strong {
+  margin-right: 8px;
+}
+
+.empty-results {
+  margin: 8px 0 24px;
+  color: #555;
+}
+
+.mpa-table-data {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  background: #fff;
+}
+
+.mpa-table-data-td:nth-child(1),
+.mpa-table-data-th:nth-child(1) {
+  width: 38%;
+}
+
+.mpa-table-data-td:nth-child(2),
+.mpa-table-data-th:nth-child(2) {
+  width: 28%;
+}
+
+.mpa-table-data-row {
+  display: table-row;
+}
+
+.mpa-table-data-th,
+.mpa-table-data-td {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: left;
+  padding: 10px;
+}
+
+.mpa-table-data-th {
+  background: #0071bb;
+  color: #fff;
+  font-size: 17px;
+  padding: 16px 10px;
+  width: 25%;
+}
+
+.mpa-table-data-td {
+  border-bottom: 1px solid #dbdbdb;
+  color: #747373;
+}
+
+.mpa-table-data-td:nth-child(3),
+.mpa-table-data-th:nth-child(3) {
+  width: 24%;
+}
+
+.mpa-table-data-td:nth-child(4) {
+  width: 10%;
+}
+
+.mpa-table-data-td a,
+.agreement-name {
+  color: #da1a35;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.mpa-table-data-td a:hover,
+.agreement-name:hover {
+  text-decoration: underline;
+}
+
+.pagar-btn-td {
+  text-align: right;
+}
+
+.mpa-table-data-td-label {
+  display: none;
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+@media (max-width: 992px) {
+  .mpa-table-data,
+  .mpa-table-data-row,
+  .mpa-table-data-td {
+    display: block;
+    width: 100%;
+  }
+
+  .mpa-table-data-row.header {
+    display: none;
+  }
+
+  .mpa-table-data-td-label {
+    display: inline-block;
+  }
+
+  .pagar-btn-td {
+    text-align: left;
+  }
+}
+
+.pagination-container {
+  margin: 18px 0 8px;
+  text-align: center;
+}
+
+.pagination {
+  display: inline-flex;
+  gap: 8px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.pagination a {
+  color: #0071bb;
+  cursor: pointer;
+  text-decoration: none;
+  padding: 4px 8px;
+}
+
+.pagination .active a {
+  font-weight: 700;
+  color: #555;
+  cursor: default;
+}
+
+.page-label {
+  margin: 0;
+  color: #747373;
+  font-size: 14px;
+}
+
 .results {
   margin-top: 28px;
 }
@@ -1026,5 +1169,28 @@ a {
 
   .home-tile-label {
     font-size: 20px;
+  }
+
+  .mpa-table-data,
+  .mpa-table-data-row,
+  .mpa-table-data-td {
+    display: block;
+    width: 100%;
+  }
+
+  .mpa-table-data-row.header {
+    display: none;
+  }
+
+  .mpa-table-data-td {
+    width: 100%;
+  }
+
+  .mpa-table-data-td-label {
+    display: inline-block;
+  }
+
+  .pagar-btn-td {
+    text-align: left;
   }
 }

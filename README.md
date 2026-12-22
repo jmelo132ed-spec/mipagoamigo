@@ -5,20 +5,17 @@ Réplica visual del canal público **mipagoamigo** (Banco Caja Social). La porta
 ## Cómo usarlo
 
 1. En la portada, elija un servicio: **Pago de Productos Banco Caja Social**, **Recibos y Facturas**, **Seguridad Social** (SOI) o **Impuestos Nacionales** (DIAN).
-2. En **Recibos y Facturas**, escriba el nombre del convenio (por ejemplo `Claro` o `EPM`) o abra **Categorías**.
-3. El listado muestra comercios de muestra. Al entrar a uno, el flujo se detiene antes de cualquier débito.
+2. En **Recibos y Facturas**, escriba el nombre de la empresa (por ejemplo `claro` o `etb`). El autocompletar y los resultados usan el catálogo público de convenios de mipagoamigo.
+3. Al entrar a un convenio, el flujo se detiene antes de PSE: esta réplica no debita ni pide claves.
 4. **¿Qué es mipagoamigo?** y **Preguntas frecuentes** reproducen las páginas de consulta del portal.
 
-## Datos de ejemplo
+## Consulta de convenios
 
-Por defecto `PUBLIC_USE_MOCK=true`. La lógica de consulta está en `src/services/api.ts` y los convenios en `src/data/mockData.ts`. Para apuntar a un API propio:
+La búsqueda replica `POST /MPA_WebSite/ServicePayments/GetAgreementSearchResult`:
 
-```
-PUBLIC_USE_MOCK=false
-PUBLIC_API_URL=https://su-api.ejemplo.com
-```
-
-El cliente espera `GET /categories` y `GET /agreements?name=&categoryId=`.
+- Autocompletar: el mismo listado de ~19.000 nombres del portal, coincidencia por contiene, máximo 100 sugerencias.
+- Resultados: mismos criterios, 10 por página, orden alfabético, columnas Nombre / Categoría / Ciudad / Pagar.
+- El original exige reCAPTCHA v3 atado a mipagoamigo.com, así que el clon no reenvía el token ni continúa hacia PSE.
 
 ## Desarrollo
 

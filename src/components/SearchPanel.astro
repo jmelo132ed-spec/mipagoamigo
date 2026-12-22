@@ -54,14 +54,30 @@ import CategoryCard from "./CategoryCard.astro";
   <div id="status" class="status-msg" hidden></div>
 
   <div id="results" class="results" hidden>
-    <h3 id="resultsTitle">Convenios encontrados</h3>
-    <ul id="resultList" class="result-list"></ul>
+    <p class="search-result-head">
+      Resultado de búsqueda:
+      <strong id="resultQuery"></strong>
+      <a class="categories-link" href="/pagos" id="cancelSearch">Cancelar</a>
+    </p>
+    <div id="emptyResults" class="empty-results" hidden>
+      <strong>No existen resultados para esta búsqueda</strong>
+    </div>
+    <div id="resultTable" class="mpa-table-data" hidden>
+      <div class="mpa-table-data-row header">
+        <div class="mpa-table-data-th">Nombre del convenio</div>
+        <div class="mpa-table-data-th">Categoría</div>
+        <div class="mpa-table-data-th">Ciudad</div>
+        <div class="mpa-table-data-th"></div>
+      </div>
+      <div id="resultBody"></div>
+    </div>
+    <div id="pager" class="pagination-container" hidden></div>
   </div>
 </section>
 
 <script>
   import { searchAgreements, suggestAgreements } from "../services/api";
-  import type { Agreement } from "../data/mockData";
+  import type { SearchHit } from "../services/api";
 
   const form = document.getElementById("searchForm") as HTMLFormElement;
   const input = document.getElementById("searchbox") as HTMLInputElement;
@@ -69,16 +85,21 @@ import CategoryCard from "./CategoryCard.astro";
   const grid = document.getElementById("categoryGrid") as HTMLDivElement;
   const showCategories = document.getElementById("showCategories") as HTMLAnchorElement;
   const results = document.getElementById("results") as HTMLDivElement;
-  const resultList = document.getElementById("resultList") as HTMLUListElement;
-  const resultsTitle = document.getElementById("resultsTitle") as HTMLHeadingElement;
+  const resultQuery = document.getElementById("resultQuery") as HTMLElement;
+  const resultTable = document.getElementById("resultTable") as HTMLDivElement;
+  const resultBody = document.getElementById("resultBody") as HTMLDivElement;
+  const emptyResults = document.getElementById("emptyResults") as HTMLDivElement;
+  const pager = document.getElementById("pager") as HTMLDivElement;
   const status = document.getElementById("status") as HTMLDivElement;
   const activeCategory = document.getElementById("activeCategory") as HTMLDivElement;
   const currentCategory = document.getElementById("currentCategory") as HTMLSpanElement;
   const clearCategory = document.getElementById("clearCategory") as HTMLButtonElement;
   const categoryHint = document.getElementById("categoryHint") as HTMLDivElement;
+  const cancelSearch = document.getElementById("cancelSearch") as HTMLAnchorElement;
 
   let categoryId: number | null = null;
   let debounce: number | undefined;
+  let page = 1;
 
   function showStatus(message: string, isError = false) {
     status.hidden = !message;
@@ -86,85 +107,159 @@ import CategoryCard from "./CategoryCard.astro";
     status.classList.toggle("error", isError);
   }
 
-  function renderResults(items: Agreement[], heading: string) {
-    results.hidden = items.length === 0;
-    resultsTitle.textContent = heading;
-    resultList.innerHTML = items
-      .map(
-        (item) => `
-        <li>
-          <a href="/convenio/${item.id}">
-            <span>${item.name}</span>
-            <span class="result-meta">${item.categoryName}</span>
-          </a>
-        </li>`,
-      )
+  function escapeHtml(value: string) {
+    return value
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  }
+
+  function payUrl(item: SearchHit) {
+    const params = new URLSearchParams();
+    params.set("nombre", item.name);
+    if (item.id) params.set("id", String(item.id));
+    if (item.categoryName) params.set("categoria", item.categoryName);
+    if (item.city) params.set("ciudad", item.city);
+    return `/pagos/pagar?${params.toString()}`;
+  }
+
+  function renderRows(items: SearchHit[]) {
+    resultBody.innerHTML = items
+      .map((item) => {
+        const href = payUrl(item);
+        return `<div class="mpa-table-data-row">
+          <div class="mpa-table-data-td">
+            <span class="mpa-table-data-td-label">Nombre del convenio</span>
+            <a class="agreement-name" href="${href}">${escapeHtml(item.name)}</a>
+          </div>
+          <div class="mpa-table-data-td">
+            <span class="mpa-table-data-td-label">Categoría</span>
+            ${escapeHtml(item.categoryName)}
+          </div>
+          <div class="mpa-table-data-td">
+            <span class="mpa-table-data-td-label">Ciudad</span>
+            ${escapeHtml(item.city)}
+          </div>
+          <div class="mpa-table-data-td pagar-btn-td">
+            <a href="${href}">Pagar</a>
+          </div>
+        </div>`;
+      })
       .join("");
   }
 
-  function renderSuggest(items: Agreement[]) {
+  function renderPager(current: number, pageCount: number) {
+    if (pageCount < 1) {
+      pager.hidden = true;
+      pager.innerHTML = "";
+      return;
+    }
+    pager.hidden = false;
+    const items: string[] = [];
+    if (pageCount > 1 && current > 1) {
+      items.push(`<li class="PagedList-skipToFirst"><a data-page="1">Primero</a></li>`);
+      items.push(`<li class="PagedList-skipToPrevious"><a data-page="${current - 1}">Atrás</a></li>`);
+    }
+    const window = pageCount <= 7 ? pageCount : 5;
+    let start = Math.max(1, current - Math.floor(window / 2));
+    let end = Math.min(pageCount, start + window - 1);
+    start = Math.max(1, end - window + 1);
+    for (let i = start; i <= end; i += 1) {
+      items.push(
+        i === current
+          ? `<li class="active"><a>${i}</a></li>`
+          : `<li><a data-page="${i}">${i}</a></li>`,
+      );
+    }
+    if (pageCount > 1 && current < pageCount) {
+      items.push(`<li class="PagedList-skipToNext"><a data-page="${current + 1}">Siguiente</a></li>`);
+      items.push(`<li class="PagedList-skipToLast"><a data-page="${pageCount}">Último</a></li>`);
+    }
+    pager.innerHTML = `<ul class="pagination">${items.join("")}</ul>`;
+  }
+
+  function renderSuggest(items: string[]) {
     if (!items.length || !input.value.trim()) {
       suggest.classList.remove("is-open");
       suggest.innerHTML = "";
       return;
     }
     suggest.innerHTML = items
-      .map((item) => `<button type="button" role="option" data-name="${item.name}">${item.name}</button>`)
+      .map((item) => `<button type="button" role="option" data-name="${item.replaceAll('"', "&quot;")}">${item}</button>`)
       .join("");
     suggest.classList.add("is-open");
   }
 
-  async function runSearch(name: string) {
-    showStatus("Buscando convenios…");
-    results.hidden = true;
+  async function runSearch(name: string, nextPage = 1) {
+    showStatus("");
+    window.clearTimeout(debounce);
     suggest.classList.remove("is-open");
-    try {
-      const items = await searchAgreements(name, categoryId);
-      if (!items.length) {
-        showStatus("No se encontraron convenios con esos criterios.", true);
-        renderResults([], "");
-        return;
-      }
-      showStatus("");
-      renderResults(items, `${items.length} convenio${items.length === 1 ? "" : "s"} encontrado${items.length === 1 ? "" : "s"}`);
-    } catch (error) {
-      showStatus(error instanceof Error ? error.message : "No se pudo completar la búsqueda.", true);
+    suggest.innerHTML = "";
+    page = nextPage;
+    results.hidden = false;
+    resultQuery.textContent = name.trim() || "Todos los convenios y empresas";
+    const data = await searchAgreements(name, categoryId, page);
+    if (!data.total) {
+      emptyResults.hidden = false;
+      resultTable.hidden = true;
+      resultBody.innerHTML = "";
+      pager.hidden = true;
+      pager.innerHTML = "";
+      return;
     }
+    emptyResults.hidden = true;
+    resultTable.hidden = false;
+    renderRows(data.items);
+    renderPager(data.page, data.pageCount);
   }
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    void runSearch(input.value);
+    void runSearch(input.value, 1);
   });
 
   input.addEventListener("input", () => {
     window.clearTimeout(debounce);
     const value = input.value.trim();
-    if (value.length < 2) {
+    if (value.length < 1) {
       suggest.classList.remove("is-open");
       return;
     }
     debounce = window.setTimeout(async () => {
       try {
-        const items = await suggestAgreements(value);
-        renderSuggest(items);
+        renderSuggest(await suggestAgreements(value));
       } catch {
         suggest.classList.remove("is-open");
       }
-    }, 180);
+    }, 80);
   });
 
   suggest.addEventListener("click", (event) => {
     const button = (event.target as HTMLElement).closest("button[data-name]") as HTMLButtonElement | null;
     if (!button) return;
     input.value = button.dataset.name ?? "";
-    void runSearch(input.value);
+    void runSearch(input.value, 1);
   });
 
   document.addEventListener("click", (event) => {
     if (!form.contains(event.target as Node)) {
       suggest.classList.remove("is-open");
     }
+  });
+
+  pager.addEventListener("click", (event) => {
+    const link = (event.target as HTMLElement).closest("a[data-page]") as HTMLAnchorElement | null;
+    if (!link) return;
+    event.preventDefault();
+    void runSearch(input.value, Number(link.dataset.page));
+  });
+
+  cancelSearch.addEventListener("click", (event) => {
+    event.preventDefault();
+    input.value = "";
+    results.hidden = true;
+    suggest.classList.remove("is-open");
   });
 
   showCategories.addEventListener("click", (event) => {
@@ -182,13 +277,14 @@ import CategoryCard from "./CategoryCard.astro";
     categoryHint.hidden = true;
     grid.hidden = true;
     grid.classList.remove("is-open");
-    void runSearch(input.value);
+    input.value = "";
+    void runSearch("", 1);
   });
 
   clearCategory.addEventListener("click", () => {
     categoryId = null;
     activeCategory.hidden = true;
     categoryHint.hidden = false;
-    void runSearch(input.value);
+    results.hidden = true;
   });
 </script>

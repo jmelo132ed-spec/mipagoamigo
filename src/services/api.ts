@@ -1,13 +1,54 @@
-import { agreements, categories, type Agreement, type Category } from "../data/mockData";
+import agreementNames from "../data/agreementNames.json";
+import agreementsCatalog from "../data/agreementsCatalog.json";
+import { categories, type Category } from "../data/mockData";
 
-const USE_MOCK = import.meta.env.PUBLIC_USE_MOCK !== "false";
-const API_URL = import.meta.env.PUBLIC_API_URL ?? "";
+type CatalogRow = {
+  id: number;
+  name: string;
+  categoryId: number;
+  categoryName: string;
+  city: string;
+};
 
-export function isMockEnabled() {
-  return USE_MOCK || !API_URL;
+export type SearchHit = {
+  id: number | null;
+  name: string;
+  categoryId: number | null;
+  categoryName: string;
+  city: string;
+};
+
+export type SearchPage = {
+  items: SearchHit[];
+  total: number;
+  page: number;
+  pageCount: number;
+  query: string;
+  categoryId: number | null;
+};
+
+const PAGE_SIZE = 10;
+const names = agreementNames as string[];
+const catalog: SearchHit[] = (agreementsCatalog as CatalogRow[]).map((item) => ({
+  id: item.id,
+  name: decode(item.name),
+  categoryId: item.categoryId,
+  categoryName: decode(item.categoryName),
+  city: decode(item.city),
+}));
+
+const catalogByName = new Map(catalog.map((item) => [normalize(item.name), item]));
+
+function decode(value: string) {
+  return value
+    .replaceAll("&amp;", "&")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">");
 }
 
-function normalize(value: string) {
+export function normalize(value: string) {
   return value
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
@@ -15,58 +56,68 @@ function normalize(value: string) {
     .trim();
 }
 
-function searchMock(name: string, categoryId?: number | null): Agreement[] {
-  const query = normalize(name);
-  return agreements.filter((item) => {
-    const matchesName = !query || normalize(item.name).includes(query);
-    const matchesCategory = !categoryId || item.categoryId === categoryId;
-    return matchesName && matchesCategory;
-  });
+function toHit(name: string): SearchHit {
+  const extra = catalogByName.get(normalize(name));
+  if (extra) return extra;
+  return {
+    id: null,
+    name,
+    categoryId: null,
+    categoryName: "",
+    city: "",
+  };
 }
 
 export async function getCategories(): Promise<Category[]> {
-  if (isMockEnabled()) {
-    return categories;
-  }
-
-  const response = await fetch(`${API_URL}/categories`);
-  if (!response.ok) {
-    throw new Error("No se pudieron cargar las categorías");
-  }
-  return response.json();
+  return categories;
 }
 
 export async function searchAgreements(
   name: string,
   categoryId?: number | null,
-): Promise<Agreement[]> {
-  if (isMockEnabled()) {
-    await new Promise((resolve) => setTimeout(resolve, 220));
-    return searchMock(name, categoryId);
+  page = 1,
+): Promise<SearchPage> {
+  const query = name.trim();
+  const needle = normalize(query);
+  let hits: SearchHit[] = [];
+
+  if (needle) {
+    hits = names.filter((item) => normalize(item).includes(needle)).map(toHit);
+    if (categoryId) {
+      hits = hits.filter((item) => item.categoryId === categoryId);
+    }
+  } else if (categoryId) {
+    hits = catalog.filter((item) => item.categoryId === categoryId);
   }
 
-  const params = new URLSearchParams();
-  if (name) params.set("name", name);
-  if (categoryId) params.set("categoryId", String(categoryId));
+  hits.sort((a, b) => a.name.localeCompare(b.name, "es"));
 
-  const response = await fetch(`${API_URL}/agreements?${params.toString()}`);
-  if (!response.ok) {
-    throw new Error("No se pudo consultar los convenios");
-  }
-  return response.json();
+  const pageCount = Math.max(1, Math.ceil(hits.length / PAGE_SIZE) || 1);
+  const safePage = Math.min(Math.max(page, 1), pageCount);
+
+  return {
+    items: hits.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    total: hits.length,
+    page: safePage,
+    pageCount: hits.length === 0 ? 0 : pageCount,
+    query,
+    categoryId: categoryId ?? null,
+  };
 }
 
-export async function getAgreement(id: number): Promise<Agreement | undefined> {
-  if (isMockEnabled()) {
-    return agreements.find((item) => item.id === id);
+export async function suggestAgreements(name: string, limit = 100): Promise<string[]> {
+  const needle = normalize(name);
+  if (!needle) return [];
+  const matches: string[] = [];
+  for (const item of names) {
+    if (normalize(item).includes(needle)) {
+      matches.push(item);
+      if (matches.length >= limit) break;
+    }
   }
-
-  const response = await fetch(`${API_URL}/agreements/${id}`);
-  if (!response.ok) return undefined;
-  return response.json();
+  return matches;
 }
 
-export async function suggestAgreements(name: string, limit = 8): Promise<Agreement[]> {
-  const results = await searchAgreements(name);
-  return results.slice(0, limit);
+export async function getAgreement(id: number): Promise<SearchHit | undefined> {
+  return catalog.find((item) => item.id === id);
 }

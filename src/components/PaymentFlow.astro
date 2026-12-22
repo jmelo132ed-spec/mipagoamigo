@@ -7,9 +7,10 @@ type Props = {
   entity: PayEntity;
   references: ReferenceField[];
   backHref: string;
+  hydrateFromQuery?: boolean;
 };
 
-const { heading, entity, references, backHref } = Astro.props;
+const { heading, entity, references, backHref, hydrateFromQuery = false } = Astro.props;
 ---
 
 <section
@@ -20,6 +21,8 @@ const { heading, entity, references, backHref } = Astro.props;
   data-entity-nit={entity.nit}
   data-entity-address={entity.address}
   data-entity-city={entity.city}
+  data-hydrate={hydrateFromQuery ? "true" : undefined}
+  style={hydrateFromQuery ? "visibility:hidden" : undefined}
 >
   <h2 data-page-title>{heading}</h2>
   <p class="pay-subtitle" data-entity-name data-step-only="refs">{entity.name}</p>
@@ -319,6 +322,16 @@ const { heading, entity, references, backHref } = Astro.props;
       [...mount.children].forEach((child) => {
         refsGrid.insertBefore(child, first);
       });
+      root.style.visibility = "";
+      root.dataset.ready = "true";
+      window.mpaHideLoader?.();
+    }
+
+    if (root.dataset.hydrate === "true") {
+      const params = new URLSearchParams(window.location.search);
+      applyProfile(
+        getPaymentProfile(params.get("nombre") ?? "Convenio", params.get("ciudad") ?? ""),
+      );
     }
 
     function money(value: number) {
@@ -504,11 +517,5 @@ const { heading, entity, references, backHref } = Astro.props;
       });
     });
 
-    if (window.location.pathname.startsWith("/pagos/pagar")) {
-      const params = new URLSearchParams(window.location.search);
-      applyProfile(
-        getPaymentProfile(params.get("nombre") ?? "Convenio", params.get("ciudad") ?? ""),
-      );
-    }
   }
 </script>

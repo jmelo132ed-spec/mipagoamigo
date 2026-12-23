@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
 import TermsModal from "../components/TermsModal.astro";
 import ChatButton from "../components/ChatButton.astro";
+import { siteConfig } from "../config/site.ts";
 
 type Props = {
   title?: string;
@@ -30,6 +31,13 @@ const {
     <title>{title}</title>
   </head>
   <body>
+    {
+      siteConfig.labMode && (
+        <p class="mpa-lab-banner" role="status">
+          Entorno de demostración · no procesa pagos reales
+        </p>
+      )
+    }
     <div class="site-shell">
       <Navbar active={active} solid={solidNav} />
       <div id="mainBody">

@@ -18,16 +18,24 @@ La búsqueda replica `POST /MPA_WebSite/ServicePayments/GetAgreementSearchResult
 - Resultados: mismos criterios, 10 por página, orden alfabético, columnas Nombre / Categoría / Ciudad / Pagar.
 - El original exige reCAPTCHA v3 atado a mipagoamigo.com, así que el clon no reenvía el token ni continúa hacia PSE.
 
-## Desplegar en Render
+## Desplegar en Render (Web Service)
 
-1. Entra en [Render](https://render.com) → **New** → **Blueprint**.
-2. Conecta el repo [jmelo132ed-spec/mipagoamigo](https://github.com/jmelo132ed-spec/mipagoamigo).
-3. Render lee `render.yaml` y crea un **Static Site** (`mipagoamigo`).
-4. **Build:** `npm ci && npm run build` · **Publish directory:** `dist` · Node **22.12.0** (`.node-version`).
+1. [Render](https://render.com) → **New** → **Blueprint** (o **Web Service**).
+2. Repo: [jmelo132ed-spec/mipagoamigo](https://github.com/jmelo132ed-spec/mipagoamigo), rama `main`.
+3. `render.yaml` define un **Web Service** Node:
+   - **Build:** `npm ci && npm run build`
+   - **Start:** `npm start` (`astro preview` en `0.0.0.0` y puerto `PORT`)
+4. Tras el primer deploy, en **Environment** pon por ejemplo:
+   - `PUBLIC_SITE_URL` = `https://tu-servicio.onrender.com` (luego **Manual Deploy** para que entre en el build)
+   - `PUBLIC_USE_MOCK` = `true` | `false`
+   - `PUBLIC_API_URL` = URL de API si dejas de usar mock
+   - `PUBLIC_LAB_MODE` = `true` muestra el banner de demostración
 
-Sin Blueprint: **New → Static Site**, mismo repo, build `npm ci && npm run build`, carpeta de publicación `dist`.
+Variables con prefijo `PUBLIC_` se leen en **`npm run build`**. Si cambias una en Render, vuelve a desplegar.
 
-`telegram-bridge` no se despliega con esto; es un servicio Node aparte para localhost.
+Manual sin Blueprint: **New → Web Service**, runtime **Node**, mismos comandos de build y start.
+
+`telegram-bridge` no va en este servicio; es aparte (localhost).
 
 ## Desarrollo
 

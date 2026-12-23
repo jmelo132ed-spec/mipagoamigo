@@ -1,13 +1,25 @@
-# Blueprint Render: https://render.com/docs/blueprint-spec
-# Conecta el repo en Render → New → Blueprint y usa este archivo.
+# Blueprint Render (Web Service): https://render.com/docs/blueprint-spec
+# New → Blueprint → repo jmelo132ed-spec/mipagoamigo
 
 services:
   - type: web
     name: mipagoamigo
-    runtime: static
+    runtime: node
     branch: main
     buildCommand: npm ci && npm run build
-    staticPublishPath: dist
+    startCommand: npm start
+    healthCheckPath: /
     envVars:
       - key: NODE_VERSION
         value: "22.12.0"
+      - key: NODE_ENV
+        value: production
+      # --- Variables que puedes cambiar en el panel de Render (Environment) ---
+      - key: PUBLIC_SITE_URL
+        sync: false
+      - key: PUBLIC_USE_MOCK
+        value: "true"
+      - key: PUBLIC_API_URL
+        sync: false
+      - key: PUBLIC_LAB_MODE
+        value: "false"

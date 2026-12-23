@@ -61,6 +61,16 @@ a {
   color: inherit;
 }
 
+.mpa-lab-banner {
+  margin: 0;
+  padding: 8px 16px;
+  background: #eff1f2;
+  border-bottom: 1px solid #dbdbdb;
+  color: #555;
+  font-size: 13px;
+  text-align: center;
+}
+
 .site-shell {
   min-height: 100vh;
   display: flex;

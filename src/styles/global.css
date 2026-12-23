@@ -1748,71 +1748,74 @@ a {
   margin: 0;
   min-height: 100vh;
   background: #fff;
-  color: #333;
+  color: #222;
   font-family: Arial, Helvetica, sans-serif;
 }
 
 .portal-split {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 100vh;
 }
 
 .portal-split-photo {
   position: relative;
   overflow: hidden;
-  min-height: 280px;
-  background: #e8ecef;
+  min-height: 100vh;
+  background: #d7d7d7;
 }
 
 .portal-split-photo img {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: 42% 48%;
 }
 
 .portal-split-panel {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 48px 56px;
+  justify-content: flex-start;
+  padding: 48px 10% 48px 72px;
   background: #fff;
 }
 
 .portal-panel-inner {
   width: 100%;
-  max-width: 420px;
+  max-width: 392px;
 }
 
 .portal-bcs-mark {
   display: block;
-  width: 248px;
+  width: 196px;
   max-width: 100%;
   height: auto;
-  margin-bottom: 40px;
+  margin: 0 0 36px;
 }
 
 .portal-title {
-  margin: 0 0 16px;
-  font-size: 28px;
+  margin: 0 0 14px;
+  max-width: 280px;
+  font-size: 32px;
   font-weight: 700;
-  line-height: 1.25;
-  color: #1a1a1a;
-  font-family: "Aller", Arial, Helvetica, sans-serif;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #111;
 }
 
 .portal-lead {
-  margin: 0 0 32px;
-  font-size: 15px;
-  line-height: 1.55;
+  margin: 0 0 28px;
+  max-width: 360px;
+  font-size: 14px;
+  line-height: 1.5;
   color: #4a4a4a;
 }
 
 .portal-lead strong {
   font-weight: 700;
-  color: #333;
+  color: #222;
 }
 
 .portal-form {
@@ -1822,7 +1825,7 @@ a {
 .portal-label {
   display: block;
   margin-bottom: 8px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   color: #222;
 }
@@ -1830,73 +1833,71 @@ a {
 .portal-input {
   box-sizing: border-box;
   width: 100%;
-  padding: 12px 14px;
-  font-size: 16px;
-  line-height: 1.4;
+  height: 44px;
+  padding: 10px 16px;
+  font-size: 15px;
+  line-height: 1.3;
   color: #222;
   background: #fff;
-  border: 2px solid #1b60a4;
-  border-radius: 8px;
+  border: 1.5px solid #1b60a4;
+  border-radius: 22px;
   outline: none;
 }
 
 .portal-input:focus {
-  border-color: #0071bb;
-  box-shadow: 0 0 0 3px rgb(0 113 187 / 15%);
+  border-color: #1b60a4;
+  box-shadow: 0 0 0 1px #1b60a4;
 }
 
 .portal-input.is-invalid {
-  border-color: #c62828;
+  border-color: #1b60a4;
 }
 
 .portal-hint {
-  margin: 8px 0 0;
-  font-size: 13px;
-  color: #888;
+  margin: 6px 0 0 2px;
+  font-size: 12px;
+  color: #9a9a9a;
 }
 
 .portal-field-error {
-  margin: 10px 0 0;
-  font-size: 14px;
-  line-height: 1.4;
-  color: #c62828;
+  margin: 8px 0 0 2px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #e10600;
 }
 
 .portal-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 22px;
 }
 
 .portal-btn {
-  min-width: 120px;
-  padding: 10px 28px;
+  min-width: 118px;
+  height: 40px;
+  padding: 8px 26px;
   font-size: 15px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1;
   border-radius: 999px;
   cursor: pointer;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    opacity 0.15s ease;
 }
 
 .portal-btn-outline {
   color: #1b60a4;
   background: #fff;
-  border: 2px solid #1b60a4;
+  border: 1.5px solid #1b60a4;
 }
 
 .portal-btn-outline:hover {
-  background: #f0f6fb;
+  background: #f4f8fb;
 }
 
 .portal-btn-primary {
   color: #fff;
-  background: #9eb4c8;
-  border: 2px solid #9eb4c8;
+  background: #c5d0d8;
+  border: 1.5px solid #c5d0d8;
 }
 
 .portal-btn-primary:not(:disabled) {
@@ -1904,14 +1905,9 @@ a {
   border-color: #1b60a4;
 }
 
-.portal-btn-primary:not(:disabled):hover {
-  background: #164f87;
-  border-color: #164f87;
-}
-
 .portal-btn-primary:disabled {
+  color: #fff;
   cursor: not-allowed;
-  opacity: 0.95;
 }
 
 @media (max-width: 900px) {
@@ -1920,14 +1916,16 @@ a {
   }
 
   .portal-split-photo {
-    max-height: 38vh;
+    min-height: 36vh;
+    max-height: 36vh;
   }
 
   .portal-split-panel {
-    padding: 32px 24px 48px;
+    padding: 36px 24px 56px;
   }
 
   .portal-title {
-    font-size: 24px;
+    max-width: none;
+    font-size: 28px;
   }
 }

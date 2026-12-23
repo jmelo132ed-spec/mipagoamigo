@@ -188,9 +188,7 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!validate(true)) return;
-    void window.mpaWithLoader?.(() => {
-      showPassStep();
-    }, 1800);
+    showPassStep();
   });
 
   passForm.addEventListener("submit", (event) => {
@@ -212,8 +210,6 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
   });
 
   document.getElementById("portalCancelPass")?.addEventListener("click", () => {
-    void window.mpaWithLoader?.(() => {
-      showUserStep();
-    }, 1200);
+    showUserStep();
   });
 </script>

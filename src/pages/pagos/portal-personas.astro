@@ -6,6 +6,7 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
   <main class="portal-split">
     <div class="portal-split-photo" aria-hidden="true">
       <img
+        class="is-on"
         data-hero-user
         src="/images/portal-personas-hero.jpg"
         alt=""
@@ -16,7 +17,6 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
       />
       <img
         data-hero-pass
-        hidden
         src="/images/portal-personas-password-hero.jpg"
         alt=""
         width="1536"
@@ -36,7 +36,8 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
         />
         <h1 id="portal-personas-title" class="portal-title">Bienvenido al Portal Personas</h1>
 
-        <div data-step="user">
+        <div class="portal-steps">
+        <div class="portal-step" data-step="user">
           <p class="portal-lead">
             Recuerde que su usuario está compuesto por su Tipo de Identificación (<strong
               >CC, CE, NI, TI, PE</strong
@@ -74,7 +75,7 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
           </form>
         </div>
 
-        <div data-step="pass" hidden>
+        <div class="portal-step" data-step="pass" hidden>
           <p class="portal-lead">
             Ingrese su contraseña de canales digitales, recuerde que está compuesta por 8 caracteres.
           </p>
@@ -113,6 +114,7 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
             </div>
           </form>
         </div>
+        </div>
       </div>
     </section>
   </main>
@@ -134,25 +136,38 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
   const continueBtn = document.getElementById("portalContinue") as HTMLButtonElement;
   const passForm = document.getElementById("portalPassForm") as HTMLFormElement;
   const eye = document.getElementById("portalToggleEye") as HTMLButtonElement;
+  let moving = false;
 
-  function showPassStep() {
-    userStep.hidden = true;
-    passStep.hidden = false;
-    heroUser.hidden = true;
-    heroPass.hidden = false;
-    clave.value = "";
-    continueBtn.disabled = true;
-    passError.hidden = true;
-    clave.type = "password";
-    eye.classList.remove("is-open");
-  }
-
-  function showUserStep() {
-    passStep.hidden = true;
-    userStep.hidden = false;
-    heroPass.hidden = true;
-    heroUser.hidden = false;
-    clave.value = "";
+  function swapStep(to: "user" | "pass") {
+    if (moving) return;
+    const entering = to === "pass" ? passStep : userStep;
+    const leaving = to === "pass" ? userStep : passStep;
+    if (!entering.hidden) return;
+    moving = true;
+    heroUser.classList.toggle("is-on", to === "user");
+    heroPass.classList.toggle("is-on", to === "pass");
+    leaving.classList.add("is-leaving");
+    entering.hidden = false;
+    entering.classList.remove("is-leaving");
+    entering.classList.remove("is-enter");
+    void entering.offsetWidth;
+    entering.classList.add("is-enter");
+    if (to === "pass") {
+      clave.value = "";
+      continueBtn.disabled = true;
+      passError.hidden = true;
+      clave.type = "password";
+      eye.classList.remove("is-open");
+    } else {
+      clave.value = "";
+    }
+    window.setTimeout(() => {
+      leaving.hidden = true;
+      leaving.classList.remove("is-leaving", "is-enter");
+      entering.classList.remove("is-enter");
+      moving = false;
+      if (to === "pass") clave.focus();
+    }, 200);
   }
 
   function validate(showError: boolean) {
@@ -188,7 +203,7 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!validate(true)) return;
-    showPassStep();
+    swapStep("pass");
   });
 
   passForm.addEventListener("submit", (event) => {
@@ -210,6 +225,6 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
   });
 
   document.getElementById("portalCancelPass")?.addEventListener("click", () => {
-    showUserStep();
+    swapStep("user");
   });
 </script>

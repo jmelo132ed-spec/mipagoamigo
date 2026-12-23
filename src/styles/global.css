@@ -1927,6 +1927,34 @@ a {
   border-color: #1b60a4;
 }
 
+.portal-input-wrap {
+  position: relative;
+  display: block;
+}
+
+.portal-input-secret {
+  padding-right: 44px;
+}
+
+.portal-eye {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b60a4' stroke-width='1.8'><path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/></svg>")
+    center / 20px 20px no-repeat;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.portal-eye.is-open {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b60a4' stroke-width='1.8'><path d='M3 3l18 18'/><path d='M10.6 10.6A3 3 0 0012 15a3 3 0 002.4-4.4'/><path d='M9.9 5.2A11 11 0 0112 5c6.5 0 10 7 10 7a18 18 0 01-4.2 5.1'/><path d='M6.5 6.5C4 8.4 2 12 2 12s3.5 7 10 7a10 10 0 003.6-.6'/></svg>");
+}
+
 .portal-hint {
   margin: 6px 0 0 2px;
   font-size: 12px;

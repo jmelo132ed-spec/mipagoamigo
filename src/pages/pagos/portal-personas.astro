@@ -6,10 +6,21 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
   <main class="portal-split">
     <div class="portal-split-photo" aria-hidden="true">
       <img
+        data-hero-user
         src="/images/portal-personas-hero.jpg"
         alt=""
         width="1536"
         height="1653"
+        loading="eager"
+        decoding="async"
+      />
+      <img
+        data-hero-pass
+        hidden
+        src="/images/portal-personas-password-hero.jpg"
+        alt=""
+        width="1536"
+        height="1716"
         loading="eager"
         decoding="async"
       />
@@ -24,41 +35,84 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
           height="79"
         />
         <h1 id="portal-personas-title" class="portal-title">Bienvenido al Portal Personas</h1>
-        <p class="portal-lead">
-          Recuerde que su usuario está compuesto por su Tipo de Identificación (<strong
-            >CC, CE, NI, TI, PE</strong
-          >) y su Número de Identificación sin espacios, puntos ni comas.
-        </p>
-        <form class="portal-form" id="portalUserForm" action="#" method="get" novalidate>
-          <label class="portal-field">
-            <span class="portal-label">Usuario</span>
-            <input
-              class="portal-input"
-              type="text"
-              name="usuario"
-              id="portalUsuario"
-              autocomplete="off"
-              autocapitalize="characters"
-              spellcheck="false"
-              inputmode="text"
-              maxlength="20"
-              data-lpignore="true"
-              data-1p-ignore
-            />
-          </label>
-          <p class="portal-hint">Ejemplo: CC1234567890</p>
-          <p class="portal-field-error" id="portalUserError" hidden>
-            Datos incorrectos. Recuerde iniciar con CC, CE, NI, TI, PE.
+
+        <div data-step="user">
+          <p class="portal-lead">
+            Recuerde que su usuario está compuesto por su Tipo de Identificación (<strong
+              >CC, CE, NI, TI, PE</strong
+            >) y su Número de Identificación sin espacios, puntos ni comas.
           </p>
-          <div class="portal-actions">
-            <button class="portal-btn portal-btn-outline" type="button" id="portalCancel">
-              Cancelar
-            </button>
-            <button class="portal-btn portal-btn-primary" type="submit" id="portalNext" disabled>
-              Siguiente
-            </button>
-          </div>
-        </form>
+          <form class="portal-form" id="portalUserForm" action="#" method="get" novalidate>
+            <label class="portal-field">
+              <span class="portal-label">Usuario</span>
+              <input
+                class="portal-input"
+                type="text"
+                name="usuario"
+                id="portalUsuario"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                inputmode="text"
+                maxlength="20"
+                data-lpignore="true"
+                data-1p-ignore
+              />
+            </label>
+            <p class="portal-hint">Ejemplo: CC1234567890</p>
+            <p class="portal-field-error" id="portalUserError" hidden>
+              Datos incorrectos. Recuerde iniciar con CC, CE, NI, TI, PE.
+            </p>
+            <div class="portal-actions">
+              <button class="portal-btn portal-btn-outline" type="button" id="portalCancelUser">
+                Cancelar
+              </button>
+              <button class="portal-btn portal-btn-primary" type="submit" id="portalNext" disabled>
+                Siguiente
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div data-step="pass" hidden>
+          <p class="portal-lead">
+            Ingrese su contraseña de canales digitales, recuerde que está compuesta por 8 caracteres.
+          </p>
+          <form class="portal-form" id="portalPassForm" action="#" method="get" novalidate>
+            <label class="portal-field">
+              <span class="portal-label">Contraseña</span>
+              <span class="portal-input-wrap">
+                <input
+                  class="portal-input portal-input-secret"
+                  type="password"
+                  name="clave-maqueta"
+                  id="portalClave"
+                  autocomplete="off"
+                  maxlength="8"
+                  spellcheck="false"
+                  data-lpignore="true"
+                  data-1p-ignore
+                />
+                <button
+                  class="portal-eye"
+                  type="button"
+                  id="portalToggleEye"
+                  aria-label="Mostrar contraseña"></button>
+              </span>
+            </label>
+            <p class="portal-field-error" id="portalPassError" hidden>
+              Datos incorrectos. Verifique la longitud de su contraseña.
+            </p>
+            <div class="portal-actions">
+              <button class="portal-btn portal-btn-outline" type="button" id="portalCancelPass">
+                Cancelar
+              </button>
+              <button class="portal-btn portal-btn-primary" type="submit" id="portalContinue" disabled>
+                Continuar
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   </main>
@@ -67,10 +121,39 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
 <script>
   const USER_PREFIX = /^(CC|CE|NI|TI|PE)\d{4,}$/i;
 
+  const userStep = document.querySelector('[data-step="user"]') as HTMLElement;
+  const passStep = document.querySelector('[data-step="pass"]') as HTMLElement;
+  const heroUser = document.querySelector("[data-hero-user]") as HTMLImageElement;
+  const heroPass = document.querySelector("[data-hero-pass]") as HTMLImageElement;
   const input = document.getElementById("portalUsuario") as HTMLInputElement;
   const error = document.getElementById("portalUserError") as HTMLParagraphElement;
   const next = document.getElementById("portalNext") as HTMLButtonElement;
   const form = document.getElementById("portalUserForm") as HTMLFormElement;
+  const clave = document.getElementById("portalClave") as HTMLInputElement;
+  const passError = document.getElementById("portalPassError") as HTMLParagraphElement;
+  const continueBtn = document.getElementById("portalContinue") as HTMLButtonElement;
+  const passForm = document.getElementById("portalPassForm") as HTMLFormElement;
+  const eye = document.getElementById("portalToggleEye") as HTMLButtonElement;
+
+  function showPassStep() {
+    userStep.hidden = true;
+    passStep.hidden = false;
+    heroUser.hidden = true;
+    heroPass.hidden = false;
+    clave.value = "";
+    continueBtn.disabled = true;
+    passError.hidden = true;
+    clave.type = "password";
+    eye.classList.remove("is-open");
+  }
+
+  function showUserStep() {
+    passStep.hidden = true;
+    userStep.hidden = false;
+    heroPass.hidden = true;
+    heroUser.hidden = false;
+    clave.value = "";
+  }
 
   function validate(showError: boolean) {
     const value = input.value.trim().toUpperCase();
@@ -86,16 +169,51 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
     return ok;
   }
 
+  function validatePass(showError: boolean) {
+    const ok = clave.value.length === 8;
+    continueBtn.disabled = !ok;
+    if (showError && clave.value.length > 0 && !ok) {
+      passError.hidden = false;
+    } else if (ok || clave.value.length === 0) {
+      passError.hidden = true;
+    }
+    return ok;
+  }
+
   input.addEventListener("input", () => validate(false));
   input.addEventListener("blur", () => validate(true));
+  clave.addEventListener("input", () => validatePass(false));
+  clave.addEventListener("blur", () => validatePass(true));
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!validate(true)) return;
+    void window.mpaWithLoader?.(() => {
+      showPassStep();
+    }, 1800);
+  });
+
+  passForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!validatePass(true)) return;
+    clave.value = "";
     void window.mpaWithLoader?.(() => undefined, 1800);
   });
 
-  document.getElementById("portalCancel")?.addEventListener("click", () => {
+  eye.addEventListener("click", () => {
+    const show = clave.type === "password";
+    clave.type = show ? "text" : "password";
+    eye.classList.toggle("is-open", show);
+    eye.setAttribute("aria-label", show ? "Ocultar contraseña" : "Mostrar contraseña");
+  });
+
+  document.getElementById("portalCancelUser")?.addEventListener("click", () => {
     window.mpaNavigate?.("/pagos");
+  });
+
+  document.getElementById("portalCancelPass")?.addEventListener("click", () => {
+    void window.mpaWithLoader?.(() => {
+      showUserStep();
+    }, 1200);
   });
 </script>

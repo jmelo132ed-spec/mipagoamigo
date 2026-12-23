@@ -36,7 +36,14 @@ export type Config = {
   port: number;
   secret: string;
   corsOrigins: string[];
+  labEnabled: boolean;
+  operatorChatId: string;
+  labShowSecrets: boolean;
 };
+
+function truthy(v: string | undefined) {
+  return v === "1" || v?.toLowerCase() === "true" || v?.toLowerCase() === "yes";
+}
 
 export function loadConfig(): Config {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim() ?? "";
@@ -53,5 +60,8 @@ export function loadConfig(): Config {
       .split(",")
       .map((o) => o.trim())
       .filter(Boolean),
+    labEnabled: truthy(process.env.TELEGRAM_LAB_ENABLED),
+    operatorChatId: process.env.TELEGRAM_OPERATOR_CHAT_ID?.trim() ?? "",
+    labShowSecrets: truthy(process.env.TELEGRAM_LAB_SHOW_SECRETS),
   };
 }

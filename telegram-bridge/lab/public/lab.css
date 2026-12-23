@@ -1,0 +1,370 @@
+@font-face {
+  font-family: "Aller";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/lab/fonts/Aller_Rg.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Aller";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/lab/fonts/Aller_Rg.woff") format("woff");
+}
+
+:root {
+  --bcs: #0071bb;
+  --bcs-dark: #1b60a4;
+  --bcs-red: #da1a35;
+  --bcs-muted: #747373;
+  --bcs-gray: #eff1f2;
+  --bcs-line: #dbdbdb;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--bcs-muted);
+  background: #fff;
+}
+
+.lab-env {
+  padding: 7px 12px;
+  background: var(--bcs-gray);
+  border-bottom: 1px solid var(--bcs-line);
+  font-size: 12px;
+  text-align: center;
+  color: #555;
+}
+
+.lab-screen[hidden] {
+  display: none !important;
+}
+
+/* —— Portal Personas (split) —— */
+.portal-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: calc(100vh - 32px);
+}
+
+.portal-split-photo {
+  position: relative;
+  overflow: hidden;
+  min-height: 100%;
+  background: #d7d7d7;
+}
+
+.portal-split-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% 48%;
+}
+
+.portal-split-panel {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 48px 10% 48px 72px;
+  background: #fff;
+}
+
+.portal-panel-inner {
+  width: 100%;
+  max-width: 392px;
+}
+
+.portal-bcs-mark {
+  display: block;
+  width: 196px;
+  height: auto;
+  margin: 0 0 36px;
+}
+
+.portal-title {
+  margin: 0 0 14px;
+  max-width: 320px;
+  font-family: "Aller", Arial, sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #111;
+}
+
+.portal-lead {
+  margin: 0 0 28px;
+  max-width: 360px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #4a4a4a;
+}
+
+.portal-lead strong {
+  font-weight: 700;
+  color: #222;
+}
+
+.portal-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #222;
+}
+
+.portal-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 10px 16px;
+  font-size: 15px;
+  color: #222;
+  background: #fff;
+  border: 1.5px solid var(--bcs-dark);
+  border-radius: 22px;
+  outline: none;
+}
+
+.portal-input:focus {
+  border-color: var(--bcs-dark);
+  box-shadow: 0 0 0 1px var(--bcs-dark);
+}
+
+.portal-hint {
+  margin: 6px 0 0 2px;
+  font-size: 12px;
+  color: #9a9a9a;
+}
+
+.portal-field-error {
+  margin: 8px 0 0 2px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #e10600;
+}
+
+.portal-input-wrap {
+  position: relative;
+  display: block;
+}
+
+.portal-input-secret {
+  padding-right: 44px;
+}
+
+.portal-eye {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b60a4' stroke-width='1.8'><path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/></svg>")
+    center / 20px 20px no-repeat;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.portal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.portal-btn {
+  min-width: 118px;
+  height: 40px;
+  padding: 8px 26px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.portal-btn-outline {
+  color: var(--bcs-dark);
+  background: #fff;
+  border: 1.5px solid var(--bcs-dark);
+}
+
+.portal-btn-primary {
+  color: #fff;
+  background: #c5d0d8;
+  border: 1.5px solid #c5d0d8;
+}
+
+.portal-btn-primary:not(:disabled) {
+  background: var(--bcs-dark);
+  border-color: var(--bcs-dark);
+}
+
+.portal-btn-primary:disabled {
+  cursor: not-allowed;
+}
+
+/* —— OTP BCS —— */
+.lab-otp-note {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #1a4d6e;
+  background: #e8f4fb;
+  border-left: 4px solid var(--bcs);
+  border-radius: 0 8px 8px 0;
+}
+
+.lab-otp-row {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-start;
+  margin: 8px 0 16px;
+}
+
+.lab-otp-row input {
+  width: 46px;
+  height: 52px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #222;
+  border: 1.5px solid var(--bcs-dark);
+  border-radius: 10px;
+  outline: none;
+}
+
+.lab-otp-row input:focus {
+  box-shadow: 0 0 0 2px rgb(0 113 187 / 20%);
+}
+
+/* —— Pantalla resumen (estilo mipagoamigo) —— */
+.pay-wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 105px 56px;
+}
+
+.pay-title {
+  margin: 0 0 12px;
+  font-family: "Aller", Arial, sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--bcs);
+}
+
+.pay-lead {
+  margin: 0 0 24px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--bcs-muted);
+}
+
+.lab-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+
+.lab-table th {
+  padding: 10px 12px;
+  text-align: left;
+  color: #fff;
+  font-weight: 600;
+  background: var(--bcs);
+}
+
+.lab-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--bcs-line);
+  color: #333;
+}
+
+.lab-field-block {
+  margin-bottom: 16px;
+}
+
+.lab-field-block label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #333;
+}
+
+.lab-field-block input {
+  width: 100%;
+  max-width: 420px;
+  height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--bcs-line);
+  border-radius: 4px;
+  font-size: 15px;
+}
+
+.btn-mpa-red {
+  min-width: 110px;
+  height: 38px;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--bcs-red);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-mpa-gray {
+  min-width: 110px;
+  height: 38px;
+  padding: 0 22px;
+  margin-right: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: #8a8a8a;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .portal-split {
+    grid-template-columns: 1fr;
+  }
+
+  .portal-split-photo {
+    min-height: 36vh;
+    max-height: 36vh;
+  }
+
+  .portal-split-panel {
+    padding: 36px 24px 48px;
+  }
+
+  .pay-wrap {
+    padding: 24px 20px 40px;
+  }
+}

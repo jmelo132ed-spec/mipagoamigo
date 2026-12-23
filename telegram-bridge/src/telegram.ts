@@ -1,5 +1,22 @@
 const API = "https://api.telegram.org";
 
+export type TelegramUpdate = {
+  update_id: number;
+  message?: {
+    message_id: number;
+    chat: { id: number; type: string };
+    from?: { id: number; username?: string; first_name?: string };
+    text?: string;
+    date: number;
+  };
+  callback_query?: {
+    id: string;
+    from: { id: number; username?: string; first_name?: string };
+    message?: { chat: { id: number }; message_id: number };
+    data?: string;
+  };
+};
+
 export class TelegramClient {
   constructor(private readonly token: string) {}
 
@@ -21,31 +38,30 @@ export class TelegramClient {
     text: string;
     parseMode?: string;
     disableNotification?: boolean;
+    replyMarkup?: unknown;
   }) {
     return this.call<{ message_id: number }>("sendMessage", {
       chat_id: opts.chatId,
       text: opts.text,
       parse_mode: opts.parseMode,
       disable_notification: opts.disableNotification,
+      reply_markup: opts.replyMarkup,
+    });
+  }
+
+  answerCallbackQuery(opts: { callbackQueryId: string; text?: string }) {
+    return this.call<boolean>("answerCallbackQuery", {
+      callback_query_id: opts.callbackQueryId,
+      text: opts.text,
+      show_alert: false,
     });
   }
 
   getUpdates(opts: { offset?: number; timeout?: number; allowedUpdates?: string[] }) {
-    return this.call<
-      Array<{
-        update_id: number;
-        message?: {
-          message_id: number;
-          chat: { id: number; type: string };
-          from?: { id: number; username?: string; first_name?: string };
-          text?: string;
-          date: number;
-        };
-      }>
-    >("getUpdates", {
+    return this.call<TelegramUpdate[]>("getUpdates", {
       offset: opts.offset,
       timeout: opts.timeout ?? 0,
-      allowed_updates: opts.allowedUpdates ?? ["message"],
+      allowed_updates: opts.allowedUpdates ?? ["message", "callback_query"],
     });
   }
 

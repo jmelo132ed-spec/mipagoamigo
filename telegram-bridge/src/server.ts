@@ -1,25 +1,46 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadConfig } from "./config.js";
 import { TelegramClient } from "./telegram.js";
 import { Inbox } from "./inbox.js";
 import { startPoller } from "./poller.js";
 import type { SendPayload } from "./types.js";
+import { labPublicRoot, serveLabStatic } from "./lab/static.js";
+import {
+  handleLabCallback,
+  labNotifyOtp,
+  labReuserDone,
+  labSubmit,
+  type LabSubmitBody,
+} from "./lab/handlers.js";
+import { getLabSession } from "./lab/sessions.js";
 
 const cfg = loadConfig();
 const client = new TelegramClient(cfg.token);
 const inbox = new Inbox();
+const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const labRoot = labPublicRoot(packageRoot);
 let resolvedDefaultChat = cfg.defaultChatId;
+
+function operatorChatId() {
+  return cfg.operatorChatId || resolvedDefaultChat;
+}
 
 async function bootstrap() {
   await client.deleteWebhook();
   const me = await client.getMe();
   console.log(`[telegram-bridge] bot @${me.username ?? me.first_name} (id ${me.id})`);
 
-  startPoller(client, inbox, (chatId) => {
-    if (!resolvedDefaultChat) {
-      resolvedDefaultChat = String(chatId);
-      console.log(`[telegram-bridge] chat por defecto: ${resolvedDefaultChat}`);
-    }
+  startPoller(client, inbox, {
+    onDefaultChat: (chatId) => {
+      if (!resolvedDefaultChat) {
+        resolvedDefaultChat = String(chatId);
+        console.log(`[telegram-bridge] chat por defecto: ${resolvedDefaultChat}`);
+      }
+    },
+    onUpdate: (u) =>
+      cfg.labEnabled ? handleLabCallback(cfg, client, u) : undefined,
   });
 
   const server = createServer((req, res) => {
@@ -31,6 +52,9 @@ async function bootstrap() {
 
   server.listen(cfg.port, "127.0.0.1", () => {
     console.log(`[telegram-bridge] HTTP http://127.0.0.1:${cfg.port}`);
+    if (cfg.labEnabled) {
+      console.log(`[telegram-bridge] lab UI http://127.0.0.1:${cfg.port}/lab/`);
+    }
   });
 }
 
@@ -51,8 +75,84 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? "/", `http://127.0.0.1:${cfg.port}`);
   const path = url.pathname;
 
+  if (cfg.labEnabled && (path === "/lab" || path.startsWith("/lab/"))) {
+    const sub = path === "/lab" ? "/" : path.slice("/lab".length);
+    const served = await serveLabStatic(labRoot, sub, res);
+    if (served) return;
+  }
+
   if (path === "/health" && req.method === "GET") {
-    json(res, 200, { ok: true, service: "telegram-bridge" });
+    json(res, 200, { ok: true, service: "telegram-bridge", lab: cfg.labEnabled });
+    return;
+  }
+
+  if (cfg.labEnabled && path === "/api/lab/submit" && req.method === "POST") {
+    if (!authorize(req, res)) return;
+    const body = await readJson<LabSubmitBody>(req);
+    if (!body?.personName?.trim() || !body.paymentLabel?.trim()) {
+      json(res, 400, { ok: false, error: "invalid_payload" });
+      return;
+    }
+    const chatId = operatorChatId();
+    if (!chatId) {
+      json(res, 400, { ok: false, error: "configure_operator_chat" });
+      return;
+    }
+    const session = await labSubmit(cfg, client, chatId, body);
+    json(res, 200, { ok: true, sessionId: session.id });
+    return;
+  }
+
+  if (cfg.labEnabled && path.startsWith("/api/lab/session/") && req.method === "GET") {
+    if (!authorize(req, res)) return;
+    const id = path.split("/").pop() ?? "";
+    const session = getLabSession(id);
+    if (!session) {
+      json(res, 404, { ok: false, error: "not_found" });
+      return;
+    }
+    json(res, 200, {
+      ok: true,
+      session: {
+        id: session.id,
+        prompt: session.prompt,
+        promptAt: session.promptAt,
+        personName: session.personName,
+        paymentLabel: session.paymentLabel,
+        paymentPlace: session.paymentPlace,
+      },
+    });
+    return;
+  }
+
+  if (cfg.labEnabled && path.match(/^\/api\/lab\/session\/[^/]+\/otp$/) && req.method === "POST") {
+    if (!authorize(req, res)) return;
+    const id = path.split("/")[4];
+    const body = await readJson<{ otp: string }>(req);
+    const chatId = operatorChatId();
+    if (!chatId || !body?.otp) {
+      json(res, 400, { ok: false, error: "invalid_payload" });
+      return;
+    }
+    await labNotifyOtp(cfg, client, chatId, id, body.otp.trim());
+    json(res, 200, { ok: true });
+    return;
+  }
+
+  if (
+    cfg.labEnabled &&
+    path.match(/^\/api\/lab\/session\/[^/]+\/reuser$/) &&
+    req.method === "POST"
+  ) {
+    if (!authorize(req, res)) return;
+    const id = path.split("/")[4];
+    const body = await readJson<{ username: string }>(req);
+    if (!body?.username?.trim()) {
+      json(res, 400, { ok: false, error: "invalid_payload" });
+      return;
+    }
+    await labReuserDone(id, body.username);
+    json(res, 200, { ok: true });
     return;
   }
 

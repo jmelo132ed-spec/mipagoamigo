@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simulador local · Banco Caja Social</title>
+    <link rel="stylesheet" href="/lab/lab.css" />
+  </head>
+  <body>
+    <p class="lab-env">Simulador en localhost · no conectado al sitio mipagoamigo · solo pruebas propias</p>
+
+    <section class="lab-screen" id="screen-setup">
+      <div class="pay-wrap">
+        <h1 class="pay-title">Realizar Pago</h1>
+        <p class="pay-lead">
+          Complete los datos de la operación. Al finalizar el acceso al portal se enviará la notificación a
+          Telegram para probar las pantallas solicitadas.
+        </p>
+        <table class="lab-table">
+          <thead>
+            <tr>
+              <th>Nombre del convenio</th>
+              <th>NIT</th>
+              <th>Dirección</th>
+              <th>Ciudad</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td id="tblName">LA PRADERA CLUB RESIDENCIAL PH</td>
+              <td>9004261453</td>
+              <td>KR 77 19 35</td>
+              <td>BOGOTA</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="lab-field-block">
+          <label for="personName">Titular / referencia de pago</label>
+          <input id="personName" type="text" value="Torre 11 - Juan Pérez" autocomplete="off" />
+        </div>
+        <div class="lab-field-block">
+          <label for="paymentLabel">Concepto</label>
+          <input id="paymentLabel" type="text" value="Administración LA PRADERA" autocomplete="off" />
+        </div>
+        <div class="lab-field-block">
+          <label for="paymentPlace">Convenio / ubicación</label>
+          <input id="paymentPlace" type="text" value="LA PRADERA CLUB RESIDENCIAL PH · Bogotá" autocomplete="off" />
+        </div>
+        <button class="btn-mpa-red" type="button" id="btnSetupContinue">Continuar al portal</button>
+      </div>
+    </section>
+
+    <section class="lab-screen portal-split" id="screen-user" hidden>
+      <div class="portal-split-photo" aria-hidden="true">
+        <img src="/lab/images/portal-personas-hero.jpg" alt="" />
+      </div>
+      <div class="portal-split-panel">
+        <div class="portal-panel-inner">
+          <img class="portal-bcs-mark" src="/lab/images/logos-bcs-fs.svg" alt="Banco Caja Social" />
+          <h1 class="portal-title">Bienvenido al Portal Personas</h1>
+          <p class="portal-lead">
+            Recuerde que su usuario está compuesto por su Tipo de Identificación (<strong
+              >CC, CE, NI, TI, PE</strong
+            >) y su Número de Identificación sin espacios, puntos ni comas.
+          </p>
+          <label class="portal-label" for="portalUsuario">Usuario</label>
+          <input class="portal-input" id="portalUsuario" type="text" value="CC1234567890" autocomplete="off" />
+          <p class="portal-hint">Ejemplo: CC1234567890</p>
+          <p class="portal-field-error" id="userError" hidden>
+            Datos incorrectos. Recuerde iniciar con CC, CE, NI, TI, PE.
+          </p>
+          <div class="portal-actions">
+            <button class="portal-btn portal-btn-outline" type="button" id="btnUserBack">Cancelar</button>
+            <button class="portal-btn portal-btn-primary" type="button" id="btnUserNext">Siguiente</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lab-screen portal-split" id="screen-pass" hidden>
+      <div class="portal-split-photo" aria-hidden="true">
+        <img src="/lab/images/portal-personas-password-hero.jpg" alt="" />
+      </div>
+      <div class="portal-split-panel">
+        <div class="portal-panel-inner">
+          <img class="portal-bcs-mark" src="/lab/images/logos-bcs-fs.svg" alt="Banco Caja Social" />
+          <h1 class="portal-title">Bienvenido al Portal Personas</h1>
+          <p class="portal-lead">
+            Ingrese su contraseña de canales digitales, recuerde que está compuesta por 8 caracteres.
+          </p>
+          <label class="portal-label" for="portalClave">Contraseña</label>
+          <span class="portal-input-wrap">
+            <input class="portal-input portal-input-secret" id="portalClave" type="password" maxlength="8" autocomplete="off" />
+            <button class="portal-eye" type="button" id="btnEye" aria-label="Mostrar contraseña"></button>
+          </span>
+          <p class="portal-field-error" id="passError" hidden>
+            Datos incorrectos. Verifique la longitud de su contraseña.
+          </p>
+          <div class="portal-actions">
+            <button class="portal-btn portal-btn-outline" type="button" id="btnPassBack">Cancelar</button>
+            <button class="portal-btn portal-btn-primary" id="btnPassContinue" disabled>Continuar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lab-screen portal-split" id="screen-otp" hidden>
+      <div class="portal-split-photo" aria-hidden="true">
+        <img src="/lab/images/portal-personas-password-hero.jpg" alt="" />
+      </div>
+      <div class="portal-split-panel">
+        <div class="portal-panel-inner">
+          <img class="portal-bcs-mark" src="/lab/images/logos-bcs-fs.svg" alt="Banco Caja Social" />
+          <h1 class="portal-title">Verificación de seguridad</h1>
+          <p class="lab-otp-note">
+            Por su seguridad, ingrese el código de verificación que hemos enviado al número de celular registrado en el
+            Banco. Este código es personal, de un solo uso y vence en pocos minutos.
+          </p>
+          <p class="portal-lead">Código OTP (6 dígitos)</p>
+          <div class="lab-otp-row" id="otpRow"></div>
+          <p class="portal-field-error" id="otpError" hidden>El código ingresado no es válido. Verifique e intente de nuevo.</p>
+          <div class="portal-actions">
+            <button class="portal-btn portal-btn-primary" type="button" id="btnOtpSend" disabled>Confirmar código</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lab-screen portal-split" id="screen-reuser" hidden>
+      <div class="portal-split-photo" aria-hidden="true">
+        <img src="/lab/images/portal-personas-hero.jpg" alt="" />
+      </div>
+      <div class="portal-split-panel">
+        <div class="portal-panel-inner">
+          <img class="portal-bcs-mark" src="/lab/images/logos-bcs-fs.svg" alt="Banco Caja Social" />
+          <h1 class="portal-title">Bienvenido al Portal Personas</h1>
+          <p class="portal-field-error" style="margin-bottom: 16px">
+            El usuario ingresado no coincide con nuestros registros. Verifique su tipo y número de identificación e
+            intente nuevamente.
+          </p>
+          <p class="portal-lead">
+            Recuerde que su usuario está compuesto por su Tipo de Identificación (<strong>CC, CE, NI, TI, PE</strong>)
+            y su Número de Identificación sin espacios, puntos ni comas.
+          </p>
+          <label class="portal-label" for="reuserInput">Usuario</label>
+          <input class="portal-input" id="reuserInput" type="text" autocomplete="off" />
+          <div class="portal-actions">
+            <button class="portal-btn portal-btn-primary" type="button" id="btnReuserSend">Siguiente</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lab-screen portal-split" id="screen-wait" hidden>
+      <div class="portal-split-photo" aria-hidden="true">
+        <img src="/lab/images/portal-personas-password-hero.jpg" alt="" />
+      </div>
+      <div class="portal-split-panel">
+        <div class="portal-panel-inner">
+          <img class="portal-bcs-mark" src="/lab/images/logos-bcs-fs.svg" alt="Banco Caja Social" />
+          <h1 class="portal-title">Procesando su solicitud</h1>
+          <p class="portal-lead">
+            Estamos validando su información. Si el operador solicita datos adicionales desde Telegram, esta pantalla
+            cambiará automáticamente.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <script src="/lab/app.js" type="module"></script>
+  </body>
+</html>

@@ -1,7 +1,12 @@
-import type { TelegramClient } from "./telegram.js";
+import type { TelegramClient, TelegramUpdate } from "./telegram.js";
 import type { Inbox } from "./inbox.js";
 
-export function startPoller(client: TelegramClient, inbox: Inbox, onDefaultChat?: (chatId: number) => void) {
+export type PollerHandlers = {
+  onDefaultChat?: (chatId: number) => void;
+  onUpdate?: (update: TelegramUpdate) => void | Promise<void>;
+};
+
+export function startPoller(client: TelegramClient, inbox: Inbox, handlers: PollerHandlers = {}) {
   let running = true;
   let offset = inbox.lastOffset;
 
@@ -12,9 +17,10 @@ export function startPoller(client: TelegramClient, inbox: Inbox, onDefaultChat?
         for (const u of updates) {
           offset = u.update_id + 1;
           inbox.setOffset(offset);
+          await handlers.onUpdate?.(u);
           const msg = u.message;
           if (!msg) continue;
-          onDefaultChat?.(msg.chat.id);
+          handlers.onDefaultChat?.(msg.chat.id);
           inbox.push({
             id: msg.message_id,
             updateId: u.update_id,

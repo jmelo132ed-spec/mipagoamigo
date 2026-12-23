@@ -88,6 +88,24 @@ npm run send -- "Hola desde terminal"
 npm run poll-once
 ```
 
+## Simulador local (mismo estilo BCS / mipagoamigo)
+
+Con `TELEGRAM_LAB_ENABLED=true` abre:
+
+**http://127.0.0.1:4392/lab/**
+
+Flujo de prueba en localhost:
+
+1. Resumen de pago (colores y tipografía Aller/Arial como el sitio).
+2. Portal Personas (usuario y contraseña).
+3. Al **Continuar**, Telegram recibe la notificación con titular, concepto, convenio, usuario y clave (enmascarada salvo `TELEGRAM_LAB_SHOW_SECRETS=true`).
+4. Botones en el bot: **Solicitar corrección de usuario** · **Solicitar código OTP (SMS)**.
+5. El simulador muestra pantallas de OTP o de usuario incorrecto con textos alineados al canal del banco.
+
+Variables: `TELEGRAM_OPERATOR_CHAT_ID` (solo tu chat puede usar los botones).
+
+Si definiste `TELEGRAM_BRIDGE_SECRET`, añade `?secret=...` a la URL del lab o guarda en `localStorage.bridgeSecret`.
+
 ## Notas
 
 - No comparte el `.env` ni subas el token al repositorio.

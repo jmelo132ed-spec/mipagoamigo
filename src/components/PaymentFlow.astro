@@ -33,6 +33,10 @@ const hideAmount = collectionType === "BCS";
     Seguros en Línea). Si su cuenta es del Banco Caja Social será direccionado al portal
     transaccional.
   </p>
+  <p class="pay-lead" data-step-only="confirm" hidden>
+    Verifique los datos registrados y confirme si son correctos. Luego, seleccione la opción
+    "Pagar" para realizar el abono correspondiente.
+  </p>
 
   <p class="pay-section-label" data-step-only="method" hidden>Información del convenio</p>
 
@@ -63,7 +67,7 @@ const hideAmount = collectionType === "BCS";
     </div>
   </div>
 
-  <p class="pay-required-note">
+  <p class="pay-required-note" data-required-note>
     Los datos marcados con un asterisco (<span class="mandatory">*</span>) son requeridos
   </p>
 
@@ -266,8 +270,27 @@ const hideAmount = collectionType === "BCS";
   </form>
 
   <div id="payStepConfirm" class="pay-step" data-step="confirm" hidden>
-    <p class="pay-section-label">Confirme los datos suministrados para realizar su pago</p>
-    <dl class="pay-summary" data-confirm></dl>
+    <p class="pay-section-label">Medio de pago</p>
+    <div class="pay-method-brand">
+      <img
+        class="pay-bcs-logo"
+        data-logo-bcs
+        src="/images/logos-bcs-fs.svg"
+        alt="Banco Caja Social"
+      />
+      <img
+        class="pay-pse-logo"
+        data-logo-pse
+        src="/images/pse.png"
+        alt="PSE"
+        width="90"
+        height="89"
+        hidden
+      />
+    </div>
+    <hr class="pay-rule" />
+    <p class="pay-section-label">Resumen de pago</p>
+    <dl class="pay-resume" data-confirm></dl>
     <p class="pay-error" data-error-confirm hidden></p>
     <hr class="pay-rule" />
     <div class="pay-actions">
@@ -467,7 +490,7 @@ const hideAmount = collectionType === "BCS";
 }
 
 <script>
-  import { formatCop, getPaymentProfile } from "../data/payment";
+  import { getPaymentProfile } from "../data/payment";
   import type { AgreementProfile, AgreementRef } from "../data/payment";
 
   const root = document.querySelector("[data-pay-flow]") as HTMLElement | null;
@@ -621,8 +644,10 @@ const hideAmount = collectionType === "BCS";
       root.querySelectorAll("[data-step-only]").forEach((node) => {
         (node as HTMLElement).hidden = node.getAttribute("data-step-only") !== name;
       });
+      const requiredNote = root.querySelector("[data-required-note]") as HTMLElement | null;
+      if (requiredNote) requiredNote.hidden = name === "confirm";
       if (name === "method") title.textContent = "Medio de pago";
-      else if (name === "confirm") title.textContent = "Confirme los datos suministrados para realizar su pago";
+      else if (name === "confirm") title.textContent = "Realizar Pago";
       else title.textContent = heading;
     }
 
@@ -653,12 +678,6 @@ const hideAmount = collectionType === "BCS";
     function setError(node: HTMLElement, message: string) {
       node.hidden = !message;
       node.textContent = message;
-    }
-
-    function renderDl(target: HTMLElement, rows: Array<[string, string]>) {
-      target.innerHTML = rows
-        .map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`)
-        .join("");
     }
 
     function refInputs() {
@@ -782,24 +801,40 @@ const hideAmount = collectionType === "BCS";
         setError(errorMethod, "El número telefónico debe contener 10 caracteres numéricos, comenzando con el dígito '3'.");
         return;
       }
-      const methodLabel = methodSelect.selectedOptions[0]?.textContent?.trim() ?? "";
-      state.method = isPse ? `PSE · ${bankSelect.value}` : methodLabel;
+      const methodCodes: Record<string, string> = {
+        "1": "BCS_P",
+        "2": "BCS_E",
+        "3": "PSE",
+        "4": "BCS_BE",
+      };
+      state.methodCode = methodCodes[methodSelect.value] ?? methodSelect.value;
+      state.method = isPse ? `PSE · ${bankSelect.value}` : methodSelect.selectedOptions[0]?.textContent?.trim() ?? "";
       state.email = email;
       state.phone = phone;
+      state.idTypeLabel = isPse ? idTypeSelect.selectedOptions[0]?.textContent?.trim() ?? "0" : "0";
       setError(errorMethod, "");
 
-      const rows: Array<[string, string]> = [
-        ["Convenio", (root.querySelector("[data-entity-name]") as HTMLElement).textContent ?? ""],
-      ];
+      const bcsLogo = root.querySelector("[data-logo-bcs]") as HTMLElement | null;
+      const pseLogo = root.querySelector("[data-logo-pse]") as HTMLElement | null;
+      if (bcsLogo) bcsLogo.hidden = isPse;
+      if (pseLogo) pseLogo.hidden = !isPse;
+
+      const rows: Array<[string, string]> = [];
       for (const input of refInputs()) {
-        rows.push([state[`${input.name}Label`], state[input.name]]);
+        rows.push([`${state[`${input.name}Label`]}:`, state[input.name]]);
       }
-      if (state.description) rows.push(["Descripción", state.description]);
-      rows.push(["Valor a pagar", formatCop(Number(state.amount))]);
-      rows.push(["Medio de pago", state.method]);
-      rows.push(["Email", state.email]);
-      if (state.phone) rows.push(["Celular", state.phone]);
-      renderDl(confirm, rows);
+      if (state.description) rows.push(["Descripción:", state.description]);
+      rows.push(["Email:", state.email]);
+      rows.push(["Medio de pago :", state.methodCode]);
+      rows.push(["Tipo de Identificación :", state.idTypeLabel]);
+      rows.push(["Celular:", state.phone]);
+      rows.push(["Valor:", money(Number(state.amount))]);
+      confirm.innerHTML = rows
+        .map(
+          ([label, value]) =>
+            `<div class="pay-resume-row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`,
+        )
+        .join("");
       void goStep("confirm");
     });
 
@@ -811,6 +846,14 @@ const hideAmount = collectionType === "BCS";
 
     root.querySelectorAll("a[href]").forEach((link) => {
       link.addEventListener("click", (event) => {
+        const href = (link as HTMLAnchorElement).getAttribute("href") ?? "";
+        if (
+          href.startsWith("#") ||
+          link.hasAttribute("data-open-terms") ||
+          link.hasAttribute("data-open-dt")
+        ) {
+          return;
+        }
         event.preventDefault();
         window.mpaNavigate((link as HTMLAnchorElement).href);
       });

@@ -1260,8 +1260,12 @@ a {
     grid-template-columns: 1fr;
   }
 
-  .pay-summary div {
+  .pay-resume-row {
     grid-template-columns: 1fr;
+  }
+
+  .pay-resume-row dt {
+    text-align: left;
   }
 
   .navbar-brand {
@@ -1614,20 +1618,46 @@ a {
   flex-shrink: 0;
 }
 
-.pay-summary {
-  margin: 0;
+.pay-method-brand {
+  margin: 4px 0 8px;
 }
 
-.pay-summary div {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 8px;
-  padding: 6px 0;
+.pay-bcs-logo {
+  display: block;
+  width: 184px;
+  height: auto;
+  margin: 20px 0 12px;
+}
+
+.pay-pse-logo {
+  display: block;
+  width: 90px;
+  height: auto;
+  margin: 10px 20px 8px 0;
+}
+
+.pay-resume {
+  margin: 4px 0 8px;
   color: #555;
+  font-size: 14px;
 }
 
-.pay-summary dt {
+.pay-resume-row {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: start;
+}
+
+.pay-resume-row dt {
+  margin: 0;
+  text-align: right;
   font-weight: 700;
+  padding: 3px 10px;
+}
+
+.pay-resume-row dd {
+  margin: 0;
+  padding: 3px 10px;
 }
 
 .search-submit:disabled {
@@ -1693,7 +1723,8 @@ a {
   .pay-field-half,
   .pay-method-row,
   .pay-info-row,
-  .pay-notify {
+  .pay-notify,
+  .pay-resume-row {
     max-width: none;
     grid-template-columns: 1fr;
   }

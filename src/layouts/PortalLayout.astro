@@ -19,15 +19,23 @@ const {
     <link rel="icon" href="/favicon.ico" />
     <title>{title}</title>
   </head>
-  <body class="portal-body">
-    <slot />
-    <div id="loadingPanel" class="loading-panel" hidden aria-label="Cargando" role="status">
-      <div class="spinner mpa-loading">
-        <div class="bounce1"></div>
-        <div class="bounce2"></div>
-        <div class="bounce3"></div>
+  <body class="portal-body portal-booting">
+    <div id="loadingPanel" class="app-loading-screen" aria-label="Cargando" role="status">
+      <div class="app-loading">
+        <div class="app-loading-logo"></div>
+        <svg class="app-loading-spinner" viewBox="25 25 50 50" aria-hidden="true">
+          <circle
+            class="app-loading-path"
+            cx="50"
+            cy="50"
+            r="20"
+            fill="none"
+            stroke-width="2"
+            stroke-miterlimit="10"></circle>
+        </svg>
       </div>
     </div>
+    <slot />
     <script is:inline>
       (function () {
         function panel() {
@@ -36,10 +44,12 @@ const {
         window.mpaShowLoader = function () {
           var el = panel();
           if (el) el.hidden = false;
+          document.body.classList.add("portal-busy");
         };
         window.mpaHideLoader = function () {
           var el = panel();
           if (el) el.hidden = true;
+          document.body.classList.remove("portal-busy", "portal-booting");
         };
         window.mpaWithLoader = function (work, delayMs) {
           window.mpaShowLoader();
@@ -49,7 +59,7 @@ const {
             })
             .then(function () {
               return new Promise(function (resolve) {
-                setTimeout(resolve, delayMs == null ? 800 : delayMs);
+                setTimeout(resolve, delayMs == null ? 1600 : delayMs);
               });
             })
             .then(
@@ -68,6 +78,11 @@ const {
             window.location.href = url;
           }, 800);
         };
+        setTimeout(function () {
+          if (document.body.classList.contains("portal-booting")) {
+            window.mpaHideLoader();
+          }
+        }, 1400);
       })();
     </script>
   </body>

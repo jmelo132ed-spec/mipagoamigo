@@ -72,8 +72,6 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
   const next = document.getElementById("portalNext") as HTMLButtonElement;
   const form = document.getElementById("portalUserForm") as HTMLFormElement;
 
-  window.mpaHideLoader?.();
-
   function validate(showError: boolean) {
     const value = input.value.trim().toUpperCase();
     const ok = USER_PREFIX.test(value.replace(/\s/g, ""));
@@ -94,7 +92,7 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!validate(true)) return;
-    void window.mpaWithLoader?.(() => undefined);
+    void window.mpaWithLoader?.(() => undefined, 1800);
   });
 
   document.getElementById("portalCancel")?.addEventListener("click", () => {

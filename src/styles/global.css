@@ -1752,6 +1752,79 @@ a {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+.app-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+
+.app-loading-screen[hidden] {
+  display: none !important;
+}
+
+.app-loading {
+  position: relative;
+  width: 100px;
+  height: 100px;
+}
+
+.app-loading-logo {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 94px;
+  height: 100px;
+  background: url("/images/bcs-emblem.svg") center center no-repeat;
+  background-size: 57px 50px;
+}
+
+.app-loading-spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 200px;
+  height: 200px;
+  transform-origin: center center;
+  animation: bcs-rotate 2s linear infinite;
+}
+
+.app-loading-path {
+  stroke: #ddd;
+  stroke-linecap: round;
+  stroke-dasharray: 1, 200;
+  stroke-dashoffset: 0;
+  animation: bcs-dash 1.5s ease-in-out infinite;
+}
+
+@keyframes bcs-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bcs-dash {
+  0% {
+    stroke-dasharray: 1, 200;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 89, 200;
+    stroke-dashoffset: -35px;
+  }
+  to {
+    stroke-dasharray: 89, 200;
+    stroke-dashoffset: -124px;
+  }
+}
+
+.portal-body.portal-booting .portal-split {
+  visibility: hidden;
+}
+
 .portal-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

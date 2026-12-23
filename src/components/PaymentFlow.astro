@@ -862,7 +862,7 @@ const hideAmount = collectionType === "BCS";
     root.querySelector("[data-pay]")?.addEventListener("click", () => {
       const method = methodSelect.value;
       if (method === "1") {
-        window.mpaNavigate("/pagos/portal-personas");
+        window.mpaNavigate("/pagos/portal-personas", 500);
         return;
       }
       void window.mpaWithLoader(() => {

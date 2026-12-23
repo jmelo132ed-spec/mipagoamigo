@@ -1,6 +1,6 @@
 # MiPagoAmigo
 
-Réplica visual del canal público **mipagoamigo** (Banco Caja Social). La portada muestra el carrusel y los cuatro accesos del portal. La búsqueda de recibos y las categorías funcionan con datos de ejemplo. No procesa pagos reales ni se conecta a PSE.
+Réplica visual del canal público **mipagoamigo** (Banco Caja Social). La portada muestra el carrusel y los cuatro accesos del portal. La búsqueda de recibos y las categorías funcionan con datos de ejemplo. No procesa pagos reales ni se conecta a PSE. Tras **Pagar** con Banco Caja Social Personas, el flujo muestra una maqueta del portal de usuario (`/pagos/portal-personas`); el formulario no envía ni guarda credenciales.
 
 ## Cómo usarlo
 

@@ -1,0 +1,103 @@
+---
+import PortalLayout from "../../layouts/PortalLayout.astro";
+---
+
+<PortalLayout title="Bienvenido al Portal Personas | Banco Caja Social">
+  <main class="portal-split">
+    <div class="portal-split-photo" aria-hidden="true">
+      <img
+        src="/images/portal-personas-hero.jpg"
+        alt=""
+        width="960"
+        height={1200}
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+    <section class="portal-split-panel" aria-labelledby="portal-personas-title">
+      <div class="portal-panel-inner">
+        <img
+          class="portal-bcs-mark"
+          src="/images/logos-bcs-fs.svg"
+          alt="Banco Caja Social y Fundación Grupo Social"
+          width="248"
+          height="79"
+        />
+        <h1 id="portal-personas-title" class="portal-title">Bienvenido al Portal Personas</h1>
+        <p class="portal-lead">
+          Recuerde que su usuario está compuesto por su Tipo de Identificación (<strong
+            >CC, CE, NI, TI, PE</strong
+          >) y su Número de Identificación sin espacios, puntos ni comas.
+        </p>
+        <form class="portal-form" id="portalUserForm" action="#" method="get" novalidate>
+          <label class="portal-field">
+            <span class="portal-label">Usuario</span>
+            <input
+              class="portal-input"
+              type="text"
+              name="usuario"
+              id="portalUsuario"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              inputmode="text"
+              maxlength="20"
+              data-lpignore="true"
+              data-1p-ignore
+            />
+          </label>
+          <p class="portal-hint">Ejemplo: CC1234567890</p>
+          <p class="portal-field-error" id="portalUserError" hidden>
+            Datos incorrectos. Recuerde iniciar con CC, CE, NI, TI, PE.
+          </p>
+          <div class="portal-actions">
+            <button class="portal-btn portal-btn-outline" type="button" id="portalCancel">
+              Cancelar
+            </button>
+            <button class="portal-btn portal-btn-primary" type="submit" id="portalNext" disabled>
+              Siguiente
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+</PortalLayout>
+
+<script>
+  const USER_PREFIX = /^(CC|CE|NI|TI|PE)\d{4,}$/i;
+
+  const input = document.getElementById("portalUsuario") as HTMLInputElement;
+  const error = document.getElementById("portalUserError") as HTMLParagraphElement;
+  const next = document.getElementById("portalNext") as HTMLButtonElement;
+  const form = document.getElementById("portalUserForm") as HTMLFormElement;
+
+  window.mpaHideLoader?.();
+
+  function validate(showError: boolean) {
+    const value = input.value.trim().toUpperCase();
+    const ok = USER_PREFIX.test(value.replace(/\s/g, ""));
+    next.disabled = !ok;
+    if (showError && value.length > 0 && !ok) {
+      error.hidden = false;
+      input.classList.add("is-invalid");
+    } else if (ok || value.length === 0) {
+      error.hidden = true;
+      input.classList.remove("is-invalid");
+    }
+    return ok;
+  }
+
+  input.addEventListener("input", () => validate(false));
+  input.addEventListener("blur", () => validate(true));
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!validate(true)) return;
+    void window.mpaWithLoader?.(() => undefined);
+  });
+
+  document.getElementById("portalCancel")?.addEventListener("click", () => {
+    window.mpaNavigate?.("/pagos");
+  });
+</script>

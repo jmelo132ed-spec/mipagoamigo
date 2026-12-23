@@ -1,0 +1,78 @@
+---
+type Props = {
+  title?: string;
+  description?: string;
+};
+
+const {
+  title = "Portal Personas | Banco Caja Social",
+  description = "Inicio de sesión del portal personas del Banco Caja Social.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{title}</title>
+  </head>
+  <body class="portal-body">
+    <slot />
+    <div id="loadingPanel" class="loading-panel" hidden aria-label="Cargando" role="status">
+      <div class="spinner mpa-loading">
+        <div class="bounce1"></div>
+        <div class="bounce2"></div>
+        <div class="bounce3"></div>
+      </div>
+    </div>
+    <script is:inline>
+      (function () {
+        function panel() {
+          return document.getElementById("loadingPanel");
+        }
+        window.mpaShowLoader = function () {
+          var el = panel();
+          if (el) el.hidden = false;
+        };
+        window.mpaHideLoader = function () {
+          var el = panel();
+          if (el) el.hidden = true;
+        };
+        window.mpaWithLoader = function (work, delayMs) {
+          window.mpaShowLoader();
+          return Promise.resolve()
+            .then(function () {
+              return work ? work() : undefined;
+            })
+            .then(function () {
+              return new Promise(function (resolve) {
+                setTimeout(resolve, delayMs == null ? 800 : delayMs);
+              });
+            })
+            .then(
+              function () {
+                window.mpaHideLoader();
+              },
+              function (err) {
+                window.mpaHideLoader();
+                throw err;
+              },
+            );
+        };
+        window.mpaNavigate = function (url) {
+          window.mpaShowLoader();
+          setTimeout(function () {
+            window.location.href = url;
+          }, 800);
+        };
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  @import "../styles/global.css";
+</style>

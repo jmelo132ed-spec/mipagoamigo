@@ -860,10 +860,17 @@ const hideAmount = collectionType === "BCS";
     });
 
     root.querySelector("[data-pay]")?.addEventListener("click", () => {
+      const method = methodSelect.value;
+      if (method === "1") {
+        window.mpaNavigate("/pagos/portal-personas");
+        return;
+      }
       void window.mpaWithLoader(() => {
         setError(
           errorConfirm,
-          "En el portal original este botón abre PSE. Esta réplica no envía datos a ACH ni debita recursos.",
+          method === "3"
+            ? "En el portal original este botón abre PSE. Esta réplica no continúa hacia ACH."
+            : "Esta maqueta no continúa con el portal empresarial del banco.",
         );
       });
     });

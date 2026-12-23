@@ -1,6 +1,8 @@
+import { siteConfig } from "../config/site";
 import agreementNames from "../data/agreementNames.json";
 import agreementsCatalog from "../data/agreementsCatalog.json";
 import { categories, type Category } from "../data/mockData";
+import { liveSearchAgreements } from "./mpaLive";
 
 type CatalogRow = {
   id: number;
@@ -10,22 +12,8 @@ type CatalogRow = {
   city: string;
 };
 
-export type SearchHit = {
-  id: number | null;
-  name: string;
-  categoryId: number | null;
-  categoryName: string;
-  city: string;
-};
-
-export type SearchPage = {
-  items: SearchHit[];
-  total: number;
-  page: number;
-  pageCount: number;
-  query: string;
-  categoryId: number | null;
-};
+export type { SearchHit, SearchPage } from "../types/agreements";
+import type { SearchHit, SearchPage } from "../types/agreements";
 
 const PAGE_SIZE = 10;
 const names = agreementNames as string[];
@@ -142,7 +130,7 @@ export async function getCategories(): Promise<Category[]> {
   return categories;
 }
 
-export async function searchAgreements(
+async function searchAgreementsMock(
   name: string,
   categoryId?: number | null,
   page = 1,
@@ -173,6 +161,36 @@ export async function searchAgreements(
     query,
     categoryId: categoryId ?? null,
   };
+}
+
+export async function searchAgreements(
+  name: string,
+  categoryId?: number | null,
+  page = 1,
+): Promise<SearchPage> {
+  if (!siteConfig.useMock) {
+    try {
+      const live = await liveSearchAgreements(name, categoryId);
+      if (live && live.items.length > 0) {
+        const pageCount = Math.max(1, live.pageCount || 1);
+        const safePage = Math.min(Math.max(page, 1), pageCount);
+        const items =
+          live.items.length <= 10
+            ? live.items
+            : live.items.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+        return {
+          ...live,
+          items,
+          page: safePage,
+          pageCount: live.items.length > 10 ? Math.ceil(live.items.length / PAGE_SIZE) : pageCount,
+          total: live.items.length,
+        };
+      }
+    } catch {
+      /* fallback local */
+    }
+  }
+  return searchAgreementsMock(name, categoryId, page);
 }
 
 export async function suggestAgreements(name: string, limit = 100): Promise<string[]> {

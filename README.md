@@ -22,13 +22,33 @@ npm run sync:profiles -- --limit 50
 
 El sync completo del catálogo enriquecido puede tardar varios minutos. Si el WAF bloquea la VM, ejecuta el comando en tu máquina y sube el JSON generado.
 
+## Conexión con la API de mipagoamigo
+
+Con `PUBLIC_USE_MOCK=false` (por defecto en `render.yaml`):
+
+1. El navegador obtiene un token **reCAPTCHA v3** (misma site key que el portal).
+2. El front llama a rutas locales **`/api/mpa/*`** (proxy en `npm start` y en `astro dev`).
+3. El servidor reenvía el `POST` a `www.mipagoamigo.com` y devuelve JSON (resultados de búsqueda o ficha del convenio).
+
+Rutas:
+
+| Ruta | Portal original |
+|------|-----------------|
+| `POST /api/mpa/agreements/search` | `GetAgreementSearchResult` |
+| `POST /api/mpa/agreements/start` | `StartPayment` (recibos) |
+| `POST /api/mpa/products/start` | `OwnProducts/StartPayment` |
+
+Si reCAPTCHA no es válido en tu dominio (clon en Render) o el WAF bloquea el servidor, la app **vuelve al catálogo local** sin romper la UI.
+
+Desarrollo: `PUBLIC_USE_MOCK=false` en `.env` y `npm run dev` (el plugin Vite expone el mismo proxy).
+
 ## Consulta de convenios
 
 La búsqueda replica `POST /MPA_WebSite/ServicePayments/GetAgreementSearchResult`:
 
 - Autocompletar: el mismo listado de ~19.000 nombres del portal, coincidencia por contiene, máximo 100 sugerencias.
 - Resultados: mismos criterios, 10 por página, orden alfabético, columnas Nombre / Categoría / Ciudad / Pagar.
-- El original exige reCAPTCHA v3 atado a mipagoamigo.com, así que el clon no reenvía el token ni continúa hacia PSE.
+- El original exige reCAPTCHA v3; con `PUBLIC_USE_MOCK=false` el clon reenvía el token vía `/api/mpa/*` (ver arriba). PSE y débitos reales no están habilitados en esta réplica.
 
 ## Desplegar en Render (Web Service)
 

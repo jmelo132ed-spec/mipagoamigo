@@ -1,4 +1,5 @@
 ---
+import { siteConfig } from "../config/site";
 import { categories, siteCopy } from "../data/mockData";
 import CategoryCard from "./CategoryCard.astro";
 ---
@@ -6,6 +7,14 @@ import CategoryCard from "./CategoryCard.astro";
 <section class="search-section" aria-labelledby="payments-title">
   <h2 id="payments-title">{siteCopy.paymentsHeading}</h2>
   <p class="hint">{siteCopy.searchHint}</p>
+  {
+    !siteConfig.useMock ? (
+      <p class="hint api-live-hint" role="status">
+        Búsqueda y datos de convenio conectados al portal mipagoamigo (vía proxy seguro). Si reCAPTCHA o
+        el firewall del banco bloquean la petición, se usa el catálogo local.
+      </p>
+    ) : null
+  }
 
   <form id="searchForm" class="autocomplete" autocomplete="off">
     <div class="search-row">

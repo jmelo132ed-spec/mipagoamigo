@@ -512,8 +512,10 @@ const hideAmount = collectionType === "BCS";
 }
 
 <script>
+  import { siteConfig } from "../config/site";
   import { getPaymentProfile } from "../data/payment";
   import type { AgreementProfile, AgreementRef } from "../data/payment";
+  import { liveStartAgreement } from "../services/mpaLive";
 
   const root = document.querySelector("[data-pay-flow]") as HTMLElement | null;
   if (root) {
@@ -640,15 +642,38 @@ const hideAmount = collectionType === "BCS";
 
     if (root.dataset.hydrate === "true") {
       const params = new URLSearchParams(window.location.search);
-      const profile = getPaymentProfile(params.get("nombre") ?? "Convenio", params.get("ciudad") ?? "", {
+      const meta = {
         id: params.get("id") ? Number(params.get("id")) : null,
         categoryName: params.get("categoria") ?? "",
-      });
-      if (root.dataset.ready === "true") {
-        collectionType = profile.refs[0]?.collectionType === "BCS" ? "BCS" : "REC";
-        refsForm.dataset.collection = collectionType;
-      } else {
-        applyProfile(profile);
+      };
+      const localProfile = getPaymentProfile(params.get("nombre") ?? "Convenio", params.get("ciudad") ?? "", meta);
+      const useLocal = () => {
+        if (root.dataset.ready === "true") {
+          collectionType = localProfile.refs[0]?.collectionType === "BCS" ? "BCS" : "REC";
+          refsForm.dataset.collection = collectionType;
+        } else {
+          applyProfile(localProfile);
+        }
+      };
+      useLocal();
+      if (!siteConfig.useMock) {
+        void (async () => {
+          try {
+            const remote = await liveStartAgreement({
+              id: meta.id,
+              name: params.get("nombre") ?? "",
+              categoryId: null,
+            });
+            if (remote?.nit && remote.refs.length) {
+              applyProfile({
+                ...remote,
+                city: remote.city || params.get("ciudad") || "",
+              });
+            }
+          } catch {
+            /* mantiene perfil local */
+          }
+        })();
       }
     }
 

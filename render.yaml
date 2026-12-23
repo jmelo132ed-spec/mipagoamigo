@@ -18,7 +18,7 @@ services:
       - key: PUBLIC_SITE_URL
         sync: false
       - key: PUBLIC_USE_MOCK
-        value: "true"
+        value: "false"
       - key: PUBLIC_API_URL
         sync: false
       - key: PUBLIC_LAB_MODE

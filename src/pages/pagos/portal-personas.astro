@@ -36,8 +36,7 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
         />
         <h1 id="portal-personas-title" class="portal-title">Bienvenido al Portal Personas</h1>
 
-        <div class="portal-steps">
-        <div class="portal-step" data-step="user">
+        <div data-step="user">
           <p class="portal-lead">
             Recuerde que su usuario está compuesto por su Tipo de Identificación (<strong
               >CC, CE, NI, TI, PE</strong
@@ -75,7 +74,7 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
           </form>
         </div>
 
-        <div class="portal-step" data-step="pass" hidden>
+        <div data-step="pass" hidden>
           <p class="portal-lead">
             Ingrese su contraseña de canales digitales, recuerde que está compuesta por 8 caracteres.
           </p>
@@ -114,7 +113,6 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
             </div>
           </form>
         </div>
-        </div>
       </div>
     </section>
   </main>
@@ -136,9 +134,14 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
   const continueBtn = document.getElementById("portalContinue") as HTMLButtonElement;
   const passForm = document.getElementById("portalPassForm") as HTMLFormElement;
   const eye = document.getElementById("portalToggleEye") as HTMLButtonElement;
+  const panelInner = document.querySelector(".portal-panel-inner") as HTMLElement;
   let moving = false;
 
-  function swapStep(to: "user" | "pass") {
+  function wait(ms: number) {
+    return new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+  }
+
+  async function swapStep(to: "user" | "pass") {
     if (moving) return;
     const entering = to === "pass" ? passStep : userStep;
     const leaving = to === "pass" ? userStep : passStep;
@@ -146,12 +149,10 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
     moving = true;
     heroUser.classList.toggle("is-on", to === "user");
     heroPass.classList.toggle("is-on", to === "pass");
-    leaving.classList.add("is-leaving");
+    panelInner.classList.add("is-dim");
+    await wait(180);
+    leaving.hidden = true;
     entering.hidden = false;
-    entering.classList.remove("is-leaving");
-    entering.classList.remove("is-enter");
-    void entering.offsetWidth;
-    entering.classList.add("is-enter");
     if (to === "pass") {
       clave.value = "";
       continueBtn.disabled = true;
@@ -161,13 +162,11 @@ import PortalLayout from "../../layouts/PortalLayout.astro";
     } else {
       clave.value = "";
     }
-    window.setTimeout(() => {
-      leaving.hidden = true;
-      leaving.classList.remove("is-leaving", "is-enter");
-      entering.classList.remove("is-enter");
-      moving = false;
-      if (to === "pass") clave.focus();
-    }, 200);
+    void panelInner.offsetWidth;
+    panelInner.classList.remove("is-dim");
+    await wait(180);
+    moving = false;
+    if (to === "pass") clave.focus();
   }
 
   function validate(showError: boolean) {

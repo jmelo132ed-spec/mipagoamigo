@@ -1847,7 +1847,7 @@ a {
   object-fit: cover;
   object-position: 42% 48%;
   opacity: 0;
-  transition: opacity 200ms ease-in;
+  transition: opacity 280ms ease;
 }
 
 .portal-split-photo img.is-on {
@@ -1865,6 +1865,12 @@ a {
 .portal-panel-inner {
   width: 100%;
   max-width: 392px;
+  transition: opacity 180ms ease;
+}
+
+.portal-panel-inner.is-dim {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .portal-bcs-mark {
@@ -1900,49 +1906,6 @@ a {
 
 .portal-form {
   margin: 0;
-}
-
-.portal-steps {
-  position: relative;
-}
-
-.portal-step {
-  transform-origin: top center;
-}
-
-.portal-step.is-leaving {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  pointer-events: none;
-  animation: portal-fade-slide-out 200ms ease-in forwards;
-}
-
-.portal-step.is-enter {
-  animation: portal-fade-slide-in 200ms ease-in both;
-}
-
-@keyframes portal-fade-slide-in {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes portal-fade-slide-out {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
 }
 
 .portal-label {

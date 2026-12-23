@@ -1446,7 +1446,9 @@ a {
   margin-top: 8px;
 }
 
-#payStepRefs .pay-actions {
+#payStepRefs .pay-actions,
+#payStepMethod .pay-actions,
+#payStepConfirm .pay-actions {
   justify-content: flex-start;
 }
 
@@ -1498,6 +1500,14 @@ a {
   max-width: 520px;
 }
 
+.pay-info-row span {
+  font-weight: 700;
+}
+
+.pay-info-row strong {
+  font-weight: 400;
+}
+
 .pay-desc-line,
 .pay-amount-line {
   margin: 16px 0 0;
@@ -1520,23 +1530,38 @@ a {
 }
 
 .pse-help {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
+  min-height: 60px;
+  padding: 4px 0 0 70px;
   color: #555;
   font-size: 13px;
   line-height: 1.45;
-  padding-top: 28px;
+  background: url("/images/pse.png") no-repeat top left;
+  background-size: 60px 60px;
 }
 
-.pse-help img {
-  width: 60px;
-  height: 60px;
-  flex-shrink: 0;
+.pay-legal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 6px;
+  color: #555;
+  font-size: 14px;
 }
 
-.pse-help p {
-  margin: 0;
+.pay-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 400;
+}
+
+.pay-check input {
+  margin-top: 3px;
+}
+
+.pay-check a {
+  color: #0071bb;
+  text-decoration: underline;
 }
 
 .pay-sep {

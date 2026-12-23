@@ -166,23 +166,37 @@ const hideAmount = collectionType === "BCS";
     <p class="pay-amount-line">Valor a pagar <strong data-amount-view></strong></p>
     <hr class="pay-rule" />
 
+    <p class="pay-section-label">Medio de pago <em>*</em></p>
     <div class="pay-method-row">
       <label class="pay-field">
-        <span>Medio de pago <em>*</em></span>
         <select name="method" required>
           <option value="">Seleccionar una opción</option>
-          <option value="BCS">Banco Caja Social</option>
-          <option value="PSE">PSE</option>
+          <option value="1">Banco Caja Social - Personas</option>
+          <option value="2">Banco Caja Social - Empresas</option>
+          <option value="3">PSE</option>
+          <option value="4">Banco Caja Social - Nuevo portal Banca Empresas</option>
         </select>
       </label>
       <div class="pse-help">
-        <img src="/images/pse.png" alt="PSE" width="60" height="60" />
-        <p>
-          Para el caso de transacciones con cargo a cuentas corrientes y/o de ahorros (PSE), es
-          necesario que el titular de la cuenta solicite en su entidad financiera claves y
-          autorización para realizar operaciones a través de internet.
-        </p>
+        Para el caso de transacciones con cargo a cuentas corrientes y/o de ahorros(PSE), es
+        necesario que el titular de la cuenta solicite en su entidad financiera claves y
+        autorizacion para realizar operaciones a través de internet
       </div>
+    </div>
+
+    <div class="pay-legal">
+      <label class="pay-check">
+        <input name="terms" type="checkbox" />
+        <span>
+          Conozco y acepto los <a href="#terminos" data-open-terms>Términos y Condiciones</a>
+        </span>
+      </label>
+      <label class="pay-check">
+        <input name="dataTreatment" type="checkbox" />
+        <span>
+          Conozco y acepto el <a href="#datos" data-open-dt>Tratamiento de Datos Personales</a>
+        </span>
+      </label>
     </div>
 
     <div class="pay-person" data-pse-extra hidden>
@@ -194,8 +208,35 @@ const hideAmount = collectionType === "BCS";
         <label><input type="radio" name="person" value="natural" checked /> Persona natural</label>
         <label><input type="radio" name="person" value="juridica" /> Persona jurídica</label>
       </div>
+      <div class="pay-grid">
+        <label class="pay-field">
+          <span>Tipo de identificación<span class="mandatory">*</span></span>
+          <select name="idType">
+            <option value="">Seleccionar una opción</option>
+            <option value="RegistroCivilDeNacimiento">Registro Civil de Nacimiento</option>
+            <option value="TarjetaDeIdentidad">Tarjeta de Identidad</option>
+            <option value="CedulaDeCiudadania">Cédula de Ciudadanía</option>
+            <option value="TarjetaDeExtranjeria">Tarjeta de Extranjería</option>
+            <option value="CedulaDeExtranjeria">Cedula de Extranjería</option>
+            <option value="Pasaporte">Pasaporte</option>
+            <option value="DocumentoDeIdentificacionExtranjero">Documento de Identificación Extranjero</option>
+          </select>
+        </label>
+        <label class="pay-field">
+          <span>Número de identificación<span class="mandatory">*</span></span>
+          <input name="idNumber" inputmode="numeric" maxlength="15" autocomplete="off" />
+        </label>
+      </div>
+      <label class="pay-field pay-field-wide">
+        <span>Nombre Completo<span class="mandatory">*</span></span>
+        <input name="fullName" maxlength="64" autocomplete="name" />
+      </label>
+      <label class="pay-field pay-field-wide">
+        <span>Dirección<span class="mandatory">*</span></span>
+        <input name="address" maxlength="100" autocomplete="street-address" />
+      </label>
+      <p class="pay-section-label">Banco <em>*</em></p>
       <label class="pay-field pay-field-half">
-        <span>Banco <em>*</em></span>
         <select name="bank">
           <option value="">Seleccionar una opción</option>
           {pseBanks.map((bank) => <option value={bank}>{bank}</option>)}
@@ -207,12 +248,12 @@ const hideAmount = collectionType === "BCS";
     <p class="pay-section-label">Información para recibir notificación de pago <em>*</em></p>
     <div class="pay-grid pay-notify">
       <label class="pay-field pay-field-icon">
-        <input name="email" type="email" placeholder="Email" required autocomplete="email" />
-        <i class="pay-info" title="El correo es requerido para enviar el comprobante">i</i>
+        <input name="email" type="text" maxlength="100" placeholder="Email" required autocomplete="email" />
+        <i class="pay-info" title="En caso de ingresar más de un correo electrónico, deberán estar separados por coma.">i</i>
       </label>
       <label class="pay-field pay-field-icon">
-        <input name="phone" inputmode="numeric" maxlength="10" placeholder="Celular" autocomplete="tel" />
-        <i class="pay-info" title="El celular es opcional">i</i>
+        <input name="phone" inputmode="numeric" maxlength="10" placeholder="Celular" required autocomplete="tel" />
+        <i class="pay-info" title="El número telefónico debe contener 10 caracteres numéricos, comenzando con el dígito 3">i</i>
       </label>
     </div>
     <p class="pay-error" data-error-method hidden></p>
@@ -440,6 +481,31 @@ const hideAmount = collectionType === "BCS";
     const pseExtra = root.querySelector("[data-pse-extra]") as HTMLElement;
     const methodSelect = methodForm.querySelector('[name="method"]') as HTMLSelectElement;
     const bankSelect = methodForm.querySelector('[name="bank"]') as HTMLSelectElement;
+    const idTypeSelect = methodForm.querySelector('[name="idType"]') as HTMLSelectElement;
+    const termsBox = methodForm.querySelector('[name="terms"]') as HTMLInputElement;
+    const dataBox = methodForm.querySelector('[name="dataTreatment"]') as HTMLInputElement;
+    const naturalIdTypes: Array<[string, string]> = [
+      ["RegistroCivilDeNacimiento", "Registro Civil de Nacimiento"],
+      ["TarjetaDeIdentidad", "Tarjeta de Identidad"],
+      ["CedulaDeCiudadania", "Cédula de Ciudadanía"],
+      ["TarjetaDeExtranjeria", "Tarjeta de Extranjería"],
+      ["CedulaDeExtranjeria", "Cedula de Extranjería"],
+      ["Pasaporte", "Pasaporte"],
+      ["DocumentoDeIdentificacionExtranjero", "Documento de Identificación Extranjero"],
+    ];
+
+    function fillIdTypes(juridica: boolean) {
+      idTypeSelect.innerHTML = `<option value="">Seleccionar una opción</option>`;
+      const options = juridica
+        ? ([["NIT", "NIT (con dígito de verificación)"]] as Array<[string, string]>)
+        : naturalIdTypes;
+      for (const [value, label] of options) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        idTypeSelect.append(option);
+      }
+    }
     const title = root.querySelector("[data-page-title]") as HTMLElement;
     const errorRefs = root.querySelector("[data-error-refs]") as HTMLElement;
     const errorMethod = root.querySelector("[data-error-method]") as HTMLElement;
@@ -573,6 +639,17 @@ const hideAmount = collectionType === "BCS";
       return Number.isFinite(value) ? value : NaN;
     }
 
+    const amountInput = refsForm.querySelector('[name="amount"]') as HTMLInputElement | null;
+    amountInput?.addEventListener("focus", () => amountInput.select());
+    amountInput?.addEventListener("blur", () => {
+      const value = parseAmount(amountInput.value);
+      if (!Number.isFinite(value)) return;
+      amountInput.value = new Intl.NumberFormat("es-CO", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(value);
+    });
+
     function setError(node: HTMLElement, message: string) {
       node.hidden = !message;
       node.textContent = message;
@@ -658,31 +735,55 @@ const hideAmount = collectionType === "BCS";
     });
 
     methodSelect.addEventListener("change", () => {
-      pseExtra.hidden = methodSelect.value !== "PSE";
-      bankSelect.required = methodSelect.value === "PSE";
+      const isPse = methodSelect.value === "3";
+      pseExtra.hidden = !isPse;
+      bankSelect.required = isPse;
+      idTypeSelect.required = isPse;
+    });
+
+    methodForm.querySelectorAll('input[name="person"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const juridica = (methodForm.querySelector('input[name="person"]:checked') as HTMLInputElement)?.value === "juridica";
+        fillIdTypes(juridica);
+      });
     });
 
     methodForm.addEventListener("submit", (event) => {
       event.preventDefault();
       if (!methodSelect.value) {
-        setError(errorMethod, "Seleccione el medio de pago.");
+        setError(errorMethod, "Debe seleccionar un medio de pago.");
         return;
       }
-      if (methodSelect.value === "PSE" && !bankSelect.value) {
-        setError(errorMethod, "Seleccione el banco desde el cual va a pagar.");
+      if (!termsBox.checked || !dataBox.checked) {
+        setError(errorMethod, "Para continuar debe seleccionar el campo de chequeo.");
         return;
+      }
+      const isPse = methodSelect.value === "3";
+      if (isPse) {
+        const idNumber = (methodForm.querySelector('[name="idNumber"]') as HTMLInputElement).value.trim();
+        const fullName = (methodForm.querySelector('[name="fullName"]') as HTMLInputElement).value.trim();
+        const address = (methodForm.querySelector('[name="address"]') as HTMLInputElement).value.trim();
+        if (!idTypeSelect.value || !idNumber || !fullName || !address || !bankSelect.value) {
+          setError(errorMethod, "Complete los datos marcados con asterisco.");
+          return;
+        }
+        if (!/^\d+$/.test(idNumber)) {
+          setError(errorMethod, "El n° de documento debe ser numérico.");
+          return;
+        }
       }
       const email = (methodForm.querySelector('[name="email"]') as HTMLInputElement).value.trim();
       const phone = (methodForm.querySelector('[name="phone"]') as HTMLInputElement).value.trim();
       if (!email) {
-        setError(errorMethod, "El correo electrónico es requerido.");
+        setError(errorMethod, "Debe ingresar un email.");
         return;
       }
-      if (phone && !/^\d{10}$/.test(phone)) {
-        setError(errorMethod, "El celular debe tener 10 dígitos.");
+      if (!/^3\d{9}$/.test(phone)) {
+        setError(errorMethod, "El número telefónico debe contener 10 caracteres numéricos, comenzando con el dígito '3'.");
         return;
       }
-      state.method = methodSelect.value === "PSE" ? `PSE · ${bankSelect.value}` : "Banco Caja Social";
+      const methodLabel = methodSelect.selectedOptions[0]?.textContent?.trim() ?? "";
+      state.method = isPse ? `PSE · ${bankSelect.value}` : methodLabel;
       state.email = email;
       state.phone = phone;
       setError(errorMethod, "");

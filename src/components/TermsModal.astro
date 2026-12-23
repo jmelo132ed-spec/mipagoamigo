@@ -17,29 +17,53 @@
       </p>
     </div>
     <footer>
-      <button type="button" class="modal-close" data-close-terms>Cerrar</button>
+      <button type="button" class="modal-close" data-close-modal>Cerrar</button>
+    </footer>
+  </div>
+</div>
+
+<div id="dataModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dataTitle">
+  <div class="modal-card">
+    <header>
+      <h3 id="dataTitle">Tratamiento de Datos Personales</h3>
+    </header>
+    <div class="body">
+      <p>
+        En el portal original este aviso autoriza al Banco Caja Social a identificar la operación y
+        a notificar el resultado del pago. Esta réplica no envía datos a PSE ni a ACH.
+      </p>
+      <p>
+        La política oficial de tratamiento de datos se consulta en
+        <a href="https://www.mipagoamigo.com/MPA_WebSite/ServicePayments" target="_blank" rel="noreferrer">
+          www.mipagoamigo.com
+        </a>.
+      </p>
+    </div>
+    <footer>
+      <button type="button" class="modal-close" data-close-modal>Cerrar</button>
     </footer>
   </div>
 </div>
 
 <script>
-  const modal = document.getElementById("termsModal");
-  const openers = document.querySelectorAll("[data-open-terms]");
-  const closer = document.querySelector("[data-close-terms]");
-
-  function openModal() {
-    modal?.classList.add("is-open");
-  }
-  function closeModal() {
-    modal?.classList.remove("is-open");
-  }
-
-  openers.forEach((el) => el.addEventListener("click", (event) => {
-    event.preventDefault();
-    openModal();
-  }));
-  closer?.addEventListener("click", closeModal);
-  modal?.addEventListener("click", (event) => {
-    if (event.target === modal) closeModal();
+  document.addEventListener("click", (event) => {
+    const target = event.target as HTMLElement;
+    const terms = target.closest("[data-open-terms]");
+    const data = target.closest("[data-open-dt]");
+    const closer = target.closest("[data-close-modal]");
+    if (terms) {
+      event.preventDefault();
+      document.getElementById("termsModal")?.classList.add("is-open");
+    }
+    if (data) {
+      event.preventDefault();
+      document.getElementById("dataModal")?.classList.add("is-open");
+    }
+    if (closer) {
+      closer.closest(".modal-backdrop")?.classList.remove("is-open");
+    }
+    if (target.classList.contains("modal-backdrop")) {
+      target.classList.remove("is-open");
+    }
   });
 </script>

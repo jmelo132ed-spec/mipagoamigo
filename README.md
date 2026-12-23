@@ -18,6 +18,17 @@ La búsqueda replica `POST /MPA_WebSite/ServicePayments/GetAgreementSearchResult
 - Resultados: mismos criterios, 10 por página, orden alfabético, columnas Nombre / Categoría / Ciudad / Pagar.
 - El original exige reCAPTCHA v3 atado a mipagoamigo.com, así que el clon no reenvía el token ni continúa hacia PSE.
 
+## Desplegar en Render
+
+1. Entra en [Render](https://render.com) → **New** → **Blueprint**.
+2. Conecta el repo [jmelo132ed-spec/mipagoamigo](https://github.com/jmelo132ed-spec/mipagoamigo).
+3. Render lee `render.yaml` y crea un **Static Site** (`mipagoamigo`).
+4. **Build:** `npm ci && npm run build` · **Publish directory:** `dist` · Node **22.12.0** (`.node-version`).
+
+Sin Blueprint: **New → Static Site**, mismo repo, build `npm ci && npm run build`, carpeta de publicación `dist`.
+
+`telegram-bridge` no se despliega con esto; es un servicio Node aparte para localhost.
+
 ## Desarrollo
 
 ```bash

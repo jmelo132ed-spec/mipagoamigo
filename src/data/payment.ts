@@ -1,3 +1,4 @@
+import agreementDetails from "./agreementDetails.json";
 import paymentProfiles from "./paymentProfiles.json";
 
 export type CollectionType = "REC" | "BCS";
@@ -9,11 +10,18 @@ export type AgreementRef = {
 };
 
 export type AgreementProfile = {
+  id?: number | null;
   name: string;
   nit: string;
   address: string;
   city: string;
+  categoryName?: string;
   refs: AgreementRef[];
+};
+
+export type PaymentProfileMeta = {
+  id?: number | null;
+  categoryName?: string;
 };
 
 export type ReferenceField = {
@@ -91,17 +99,30 @@ export function formatCop(value: number) {
   }).format(value);
 }
 
-function normalizeName(value: string) {
+export function normalizeName(value: string) {
   return value
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
+    .replace(/\bP\s*\.?\s*H\.?\b/g, " ph")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
-const profilesByName = new Map(
-  (paymentProfiles as AgreementProfile[]).map((item) => [normalizeName(item.name), item]),
-);
+type StoredProfile = AgreementProfile & { categoryName?: string };
+
+const detailProfiles = (agreementDetails as { profiles: Record<string, StoredProfile> }).profiles ?? {};
+
+const profilesByName = new Map<string, StoredProfile>();
+const profilesById = new Map<number, StoredProfile>();
+
+function registerProfile(item: StoredProfile) {
+  profilesByName.set(normalizeName(item.name), item);
+  if (item.id != null) profilesById.set(Number(item.id), item);
+}
+
+for (const item of paymentProfiles as StoredProfile[]) registerProfile(item);
+for (const item of Object.values(detailProfiles)) registerProfile(item);
 
 function isResidential(name: string) {
   const n = normalizeName(name);
@@ -116,17 +137,26 @@ function isResidential(name: string) {
   );
 }
 
-function inferProfile(name: string, city: string): AgreementProfile {
-  if (isResidential(name)) {
+function residentialRefLabel(name: string, categoryName?: string) {
+  const n = normalizeName(name);
+  if (/\bclub\b/.test(n) || /\btorre\b/.test(n)) return "TORRE Y APTO";
+  if (/\blocal\b|\boficina\b|\bcomercial\b/.test(n)) return "No de Local Comercial u Oficina mas Dv";
+  if (categoryName?.toUpperCase().includes("CONJUNTOS RESIDENCIALES")) return "TORRE Y APTO";
+  return "No Apto con Dig Chequeo";
+}
+
+function inferProfile(name: string, city: string, categoryName = ""): AgreementProfile {
+  const cat = categoryName.toUpperCase();
+  if (isResidential(name) || cat.includes("CONJUNTOS RESIDENCIALES") || cat.includes("ADMINISTRACION DE PROPIEDAD")) {
     return {
       name,
       nit: "",
       address: "",
       city,
-      refs: [{ name: "No Apto con Dig Chequeo", maxlength: 24, collectionType: "REC" }],
+      refs: [{ name: residentialRefLabel(name, categoryName), maxlength: 24, collectionType: "REC" }],
     };
   }
-  if (/\b(colegio|universidad|instituto|escuela|jardin|kinder)\b/.test(normalizeName(name))) {
+  if (/\b(colegio|universidad|instituto|escuela|jardin|kinder)\b/.test(normalizeName(name)) || cat.includes("EDUCATIV")) {
     return {
       name,
       nit: "",
@@ -135,13 +165,31 @@ function inferProfile(name: string, city: string): AgreementProfile {
       refs: [{ name: "Código del estudiante", maxlength: 24, collectionType: "BCS" }],
     };
   }
-  if (/\bnotaria\b/.test(normalizeName(name))) {
+  if (/\bnotaria\b/.test(normalizeName(name)) || cat.includes("NOTARIA")) {
     return {
       name,
       nit: "",
       address: "",
       city,
       refs: [{ name: "NUMERO DE IDENTIFICACION", maxlength: 24, collectionType: "REC" }],
+    };
+  }
+  if (cat.includes("SERVICIOS PUBLICOS")) {
+    return {
+      name,
+      nit: "",
+      address: "",
+      city,
+      refs: [{ name: "NUMERO DE FACTURA", maxlength: 24, collectionType: "BCS" }],
+    };
+  }
+  if (cat.includes("SEGUROS")) {
+    return {
+      name,
+      nit: "",
+      address: "",
+      city,
+      refs: [{ name: "Numero de Identificacion", maxlength: 24, collectionType: "REC" }],
     };
   }
   return {
@@ -153,15 +201,35 @@ function inferProfile(name: string, city: string): AgreementProfile {
   };
 }
 
-export function getPaymentProfile(name: string, city = ""): AgreementProfile {
-  const known = profilesByName.get(normalizeName(name));
+function lookupKnown(name: string, meta?: PaymentProfileMeta): StoredProfile | undefined {
+  if (meta?.id != null) {
+    const byId = profilesById.get(Number(meta.id));
+    if (byId) return byId;
+  }
+  const direct = profilesByName.get(normalizeName(name));
+  if (direct) return direct;
+  const compact = name.replace(/\s+/g, " ");
+  return profilesByName.get(normalizeName(compact));
+}
+
+export function getPaymentProfile(
+  name: string,
+  city = "",
+  meta?: PaymentProfileMeta,
+): AgreementProfile {
+  const known = lookupKnown(name, meta);
   if (known) {
     return {
       ...known,
       city: known.city || city,
+      categoryName: known.categoryName || meta?.categoryName,
     };
   }
-  return inferProfile(name, city);
+  return {
+    ...inferProfile(name, city, meta?.categoryName ?? ""),
+    id: meta?.id ?? null,
+    categoryName: meta?.categoryName,
+  };
 }
 
 export function profileToReferences(profile: AgreementProfile): ReferenceField[] {

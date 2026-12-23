@@ -10,6 +10,18 @@ Réplica visual del canal público **mipagoamigo** (Banco Caja Social). La porta
 4. Al pulsar **Pagar** se abre la ficha del convenio (referencias, valor, Continuar). El siguiente paso es **Medio de pago**: PSE o Banco Caja Social, banco, correo y celular. Esta réplica no abre ACH ni debita.
 5. **¿Qué es mipagoamigo?** y **Preguntas frecuentes** reproducen las páginas de consulta del portal.
 
+## Datos de convenios al pagar
+
+Al elegir **Pagar**, la ficha usa `src/data/agreementDetails.json` (NIT, dirección y etiquetas de referencia). Los convenios frecuentes están en `paymentProfiles.json`; `npm run seed:profiles` vuelca esos datos al catálogo local.
+
+Para refrescar desde el portal real (Chrome con `--remote-debugging-port=9222` y acceso a mipagoamigo.com):
+
+```bash
+npm run sync:profiles -- --limit 50
+```
+
+El sync completo del catálogo enriquecido puede tardar varios minutos. Si el WAF bloquea la VM, ejecuta el comando en tu máquina y sube el JSON generado.
+
 ## Consulta de convenios
 
 La búsqueda replica `POST /MPA_WebSite/ServicePayments/GetAgreementSearchResult`:

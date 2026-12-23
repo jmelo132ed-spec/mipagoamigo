@@ -1,7 +1,15 @@
 ---
 import type { PayEntity, ReferenceField } from "../data/payment";
 import { pseBanks } from "../data/payment";
+import agreementDetails from "../data/agreementDetails.json";
 import paymentProfiles from "../data/paymentProfiles.json";
+
+const seedProfiles = [
+  ...(paymentProfiles as Array<(typeof paymentProfiles)[number]>),
+  ...Object.values(
+    (agreementDetails as { profiles?: Record<string, (typeof paymentProfiles)[number]> }).profiles ?? {},
+  ),
+];
 
 type Props = {
   heading: string;
@@ -303,16 +311,21 @@ const hideAmount = collectionType === "BCS";
 
 {
   hydrateFromQuery ? (
-    <script is:inline define:vars={{ seedProfiles: paymentProfiles }}>
+    <script is:inline define:vars={{ seedProfiles }}>
       (function () {
         var root = document.querySelector("[data-pay-flow][data-hydrate='true']");
         if (!root) return;
         var params = new URLSearchParams(window.location.search);
         var nombre = params.get("nombre") || "";
         var ciudad = params.get("ciudad") || "";
+        var categoria = params.get("categoria") || "";
         if (!nombre) return;
         var nameEl = root.querySelector("[data-entity-name]");
-        if (nameEl && nameEl.textContent.trim() === nombre) {
+        function storedNit() {
+          var nit = root.getAttribute("data-entity-nit");
+          return nit && String(nit).trim().length > 0;
+        }
+        if (nameEl && nameEl.textContent.trim() === nombre && storedNit()) {
           root.setAttribute("data-ready", "true");
           return;
         }
@@ -326,24 +339,29 @@ const hideAmount = collectionType === "BCS";
         }
         function infer(name, city) {
           var n = normalize(name);
+          var cat = String(categoria || "").toUpperCase();
+          function residentialRef() {
+            if (/\bclub\b/.test(n) || /\btorre\b/.test(n)) return "TORRE Y APTO";
+            if (cat.indexOf("CONJUNTOS RESIDENCIALES") >= 0) return "TORRE Y APTO";
+            return "No Apto con Dig Chequeo";
+          }
           if (
             /\b(edificio|conjunto|condominio|urbanizacion|apartamento|apartamentos|agrup|admon|administ|propiedad horizontal)\b/.test(
               n,
             ) ||
             n.endsWith(" ph") ||
             n.includes(" ph ") ||
-            n.endsWith(" p.h") ||
-            n.endsWith(" p.h.")
+            cat.indexOf("CONJUNTOS RESIDENCIALES") >= 0
           ) {
             return {
               name: name,
               nit: "",
               address: "",
               city: city,
-              refs: [{ name: "No Apto con Dig Chequeo", maxlength: 24, collectionType: "REC" }],
+              refs: [{ name: residentialRef(), maxlength: 24, collectionType: "REC" }],
             };
           }
-          if (/\b(colegio|universidad|instituto|escuela|jardin|kinder)\b/.test(n)) {
+          if (/\b(colegio|universidad|instituto|escuela|jardin|kinder)\b/.test(n) || cat.indexOf("EDUCATIV") >= 0) {
             return {
               name: name,
               nit: "",
@@ -352,7 +370,7 @@ const hideAmount = collectionType === "BCS";
               refs: [{ name: "Código del estudiante", maxlength: 24, collectionType: "BCS" }],
             };
           }
-          if (/\bnotaria\b/.test(n)) {
+          if (/\bnotaria\b/.test(n) || cat.indexOf("NOTARIA") >= 0) {
             return {
               name: name,
               nit: "",
@@ -370,11 +388,15 @@ const hideAmount = collectionType === "BCS";
           };
         }
         var profile = infer(nombre, ciudad);
+        var paramId = params.get("id");
         for (var i = 0; i < seedProfiles.length; i++) {
-          if (normalize(seedProfiles[i].name) === normalize(nombre)) {
-            profile = Object.assign({}, seedProfiles[i], {
-              city: seedProfiles[i].city || ciudad,
-            });
+          var row = seedProfiles[i];
+          if (paramId && row.id != null && String(row.id) === String(paramId)) {
+            profile = Object.assign({}, row, { city: row.city || ciudad });
+            break;
+          }
+          if (normalize(row.name) === normalize(nombre)) {
+            profile = Object.assign({}, row, { city: row.city || ciudad });
             break;
           }
         }
@@ -618,10 +640,10 @@ const hideAmount = collectionType === "BCS";
 
     if (root.dataset.hydrate === "true") {
       const params = new URLSearchParams(window.location.search);
-      const profile = getPaymentProfile(
-        params.get("nombre") ?? "Convenio",
-        params.get("ciudad") ?? "",
-      );
+      const profile = getPaymentProfile(params.get("nombre") ?? "Convenio", params.get("ciudad") ?? "", {
+        id: params.get("id") ? Number(params.get("id")) : null,
+        categoryName: params.get("categoria") ?? "",
+      });
       if (root.dataset.ready === "true") {
         collectionType = profile.refs[0]?.collectionType === "BCS" ? "BCS" : "REC";
         refsForm.dataset.collection = collectionType;

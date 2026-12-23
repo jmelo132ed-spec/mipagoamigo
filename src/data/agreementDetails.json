@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "syncedAt": "2026-12-23T02:41:37.583Z",
+  "profiles": {
+    "edificio maria clara ph": {
+      "name": "EDIFICIO MARIA CLARA PH",
+      "nit": "8300699969",
+      "address": "KR 20 107 73",
+      "city": "BOGOTA",
+      "refs": [
+        {
+          "name": "No Apto con Dig Chequeo",
+          "maxlength": 24,
+          "collectionType": "REC"
+        }
+      ],
+      "id": null
+    },
+    "edificio torre de santa gema ph": {
+      "name": "EDIFICIO TORRE DE SANTA GEMA PH",
+      "nit": "8110014871",
+      "address": "CL 33 AA 81 66",
+      "city": "MEDELLIN",
+      "refs": [
+        {
+          "name": "Numero de Apto",
+          "maxlength": 24,
+          "collectionType": "REC"
+        }
+      ],
+      "id": null
+    },
+    "edificio tequendama propiedad horizontal": {
+      "name": "EDIFICIO TEQUENDAMA PROPIEDAD HORIZONTAL",
+      "nit": "8909086021",
+      "address": "KR 49 52 61",
+      "city": "MEDELLIN",
+      "refs": [
+        {
+          "name": "No de Local Comercial u Oficina mas Dv",
+          "maxlength": 24,
+          "collectionType": "REC"
+        }
+      ],
+      "id": null
+    },
+    "urbanizacion arvore ph": {
+      "name": "URBANIZACION ARVORE PH",
+      "nit": "9005273779",
+      "address": "KR 38 N 7 A SUR 40",
+      "city": "MEDELLIN",
+      "refs": [
+        {
+          "name": "Numero de Apartamento",
+          "maxlength": 24,
+          "collectionType": "REC"
+        }
+      ],
+      "id": null
+    },
+    "colegio de maria auxiliadora medellin": {
+      "name": "COLEGIO DE MARIA AUXILIADORA MEDELLIN",
+      "nit": "8909812179",
+      "address": "KR 33 48 63",
+      "city": "MEDELLIN",
+      "refs": [
+        {
+          "name": "CODIGO DEL ALUMNO",
+          "maxlength": 24,
+          "collectionType": "BCS"
+        }
+      ],
+      "id": null
+    },
+    "colegio pablo vi": {
+      "name": "COLEGIO PABLO VI",
+      "nit": "8909800447",
+      "address": "KR 36 69 30",
+      "city": "MEDELLIN",
+      "refs": [
+        {
+          "name": "Codigo Del Estudiante",
+          "maxlength": 24,
+          "collectionType": "BCS"
+        },
+        {
+          "name": "Numero de Factura",
+          "maxlength": 24,
+          "collectionType": "BCS"
+        }
+      ],
+      "id": null
+    },
+    "acueducto aveza": {
+      "name": "ACUEDUCTO AVEZA",
+      "nit": "8110226235",
+      "address": "VRDA ZARZAL LA LUZ",
+      "city": "COPACABANA",
+      "refs": [
+        {
+          "name": "NUMERO DE FACTURA",
+          "maxlength": 24,
+          "collectionType": "BCS"
+        }
+      ],
+      "id": null
+    },
+    "notaria 5": {
+      "name": "NOTARIA 5",
+      "nit": "10088853",
+      "address": "CENTRO",
+      "city": "PEREIRA",
+      "refs": [
+        {
+          "name": "NUMERO DE IDENTIFICACION",
+          "maxlength": 24,
+          "collectionType": "REC"
+        }
+      ],
+      "id": null
+    },
+    "confianza seguros": {
+      "name": "CONFIANZA SEGUROS",
+      "nit": "9007540745",
+      "address": "KR 77 A 63 F 55 PI 2",
+      "city": "BOGOTA",
+      "refs": [
+        {
+          "name": "Numero de Identificacion",
+          "maxlength": 24,
+          "collectionType": "REC"
+        }
+      ],
+      "id": null
+    },
+    "suramericana de arrendamientos": {
+      "name": "SURAMERICANA DE ARRENDAMIENTOS",
+      "nit": "8110254192",
+      "address": "KR 43 A 1 A SUR 267",
+      "city": "MEDELLIN",
+      "refs": [
+        {
+          "name": "Cedula o Nit con Digito Cheq",
+          "maxlength": 24,
+          "collectionType": "BCS"
+        }
+      ],
+      "id": null
+    },
+    "compuestudio ltda": {
+      "name": "COMPUESTUDIO LTDA",
+      "nit": "8000556617",
+      "address": "KR 45 49 60",
+      "city": "MEDELLIN",
+      "refs": [
+        {
+          "name": "Identificacion del Estudiante",
+          "maxlength": 24,
+          "collectionType": "REC"
+        }
+      ],
+      "id": null
+    },
+    "banquete del millon": {
+      "name": "BANQUETE DEL MILLON",
+      "nit": "8600103710",
+      "address": "CL 81 A 73 A 22",
+      "city": "BOGOTA",
+      "refs": [
+        {
+          "name": "Id Del Cliente",
+          "maxlength": 24,
+          "collectionType": "REC"
+        }
+      ],
+      "id": null
+    },
+    "filialplus sas": {
+      "name": "FILIALPLUS SAS",
+      "nit": "9010538302",
+      "address": "CL 145 12 66 904",
+      "city": "BOGOTA",
+      "refs": [
+        {
+          "name": "Num de Doc de Identidad del Afiliado",
+          "maxlength": 24,
+          "collectionType": "REC"
+        },
+        {
+          "name": "Numero de Afiliacion",
+          "maxlength": 24,
+          "collectionType": "REC"
+        }
+      ],
+      "id": null
+    },
+    "area metropolitano del valle de aburra": {
+      "name": "AREA METROPOLITANO DEL VALLE DE ABURRA",
+      "nit": "8909844233",
+      "address": "KR 53 40 A 31",
+      "city": "MEDELLIN",
+      "refs": [
+        {
+          "name": "# Factura o Nit o Cc",
+          "maxlength": 24,
+          "collectionType": "REC"
+        }
+      ],
+      "id": null
+    },
+    "colmena seguros negocios institucionales afinidad": {
+      "name": "COLMENA SEGUROS NEGOCIOS INSTITUCIONALES AFINIDAD",
+      "nit": "9015287311",
+      "address": "CL 72 10 71",
+      "city": "BOGOTA",
+      "refs": [
+        {
+          "name": "Id Cliente",
+          "maxlength": 24,
+          "collectionType": "REC"
+        },
+        {
+          "name": "Nro de Recibo Y/o Poliza",
+          "maxlength": 24,
+          "collectionType": "REC"
+        }
+      ],
+      "id": null
+    },
+    "edificio oro claro ph": {
+      "name": "EDIFICIO ORO CLARO PH",
+      "nit": "8300191408",
+      "address": "KR 14 107 A 36",
+      "city": "BOGOTA",
+      "refs": [
+        {
+          "name": "NUMERO DE APARTAMENTO",
+          "maxlength": 24,
+          "collectionType": "REC"
+        }
+      ],
+      "id": null
+    },
+    "la pradera club residencial ph": {
+      "id": 285,
+      "name": "LA PRADERA CLUB RESIDENCIAL PH",
+      "nit": "9004261453",
+      "address": "KR 77 19 35",
+      "city": "BOGOTA",
+      "refs": [
+        {
+          "name": "TORRE Y APTO",
+          "maxlength": 24,
+          "collectionType": "REC"
+        }
+      ]
+    },
+    "acuaseo": {
+      "name": "ACUASEO",
+      "nit": "8002118010",
+      "address": "KR 10 DG 69 ESQ RINC",
+      "city": "DOS QUEBRADAS",
+      "refs": [
+        {
+          "name": "Codigo Cliente",
+          "maxlength": 24,
+          "collectionType": "REC"
+        }
+      ],
+      "id": null
+    }
+  }
+}

@@ -5,7 +5,12 @@ import { getPaymentProfile, profileToReferences } from "../../data/payment";
 
 const nombre = Astro.url.searchParams.get("nombre") ?? "Convenio";
 const ciudad = Astro.url.searchParams.get("ciudad") ?? "";
-const profile = getPaymentProfile(nombre, ciudad);
+const idParam = Astro.url.searchParams.get("id");
+const categoria = Astro.url.searchParams.get("categoria") ?? "";
+const profile = getPaymentProfile(nombre, ciudad, {
+  id: idParam ? Number(idParam) : null,
+  categoryName: categoria,
+});
 ---
 
 <Layout title={`${profile.name} | MiPagoAmigo`} solidNav>

@@ -58,7 +58,7 @@ import { cajaSocial } from "../data/payment";
 </Layout>
 
 <script>
-  import { isValidProductNumber, productKind } from "../data/payment";
+  import { cajaSocial, isValidProductNumber, productKind } from "../data/payment";
 
   const form = document.getElementById("productSearch") as HTMLFormElement;
   const input = document.getElementById("productNumber") as HTMLInputElement;
@@ -93,7 +93,26 @@ import { cajaSocial } from "../data/payment";
     error.hidden = true;
     const kind = productKind(number);
     const subtitle = document.querySelector("#productPay [data-entity-name]");
-    if (subtitle) subtitle.textContent = `BANCO CAJA SOCIAL · ${kind}`;
+    if (subtitle) subtitle.textContent = "BANCO CAJA SOCIAL";
+    const cells = document.querySelectorAll(
+      "#productPay .pay-entity .mpa-table-data-row:not(.header) .mpa-table-data-td",
+    );
+    const setCell = (index: number, value: string) => {
+      const cell = cells[index] as HTMLElement | undefined;
+      if (!cell) return;
+      const label = cell.querySelector(".mpa-table-data-td-label");
+      cell.textContent = "";
+      if (label) cell.append(label);
+      cell.append(value);
+    };
+    setCell(0, "BANCO CAJA SOCIAL");
+    setCell(1, cajaSocial.nit);
+    setCell(2, cajaSocial.address);
+    setCell(3, cajaSocial.city);
+    const productLabel = document.querySelector('#productPay label.pay-field span');
+    if (productLabel) {
+      productLabel.innerHTML = `${kind}<span class="mandatory">*</span><i class="pay-info" title="Número del producto">i</i>`;
+    }
     const productInput = document.querySelector('#productPay input[name="producto"]') as HTMLInputElement | null;
     const confirmInput = document.querySelector('#productPay input[name="productoConfirm"]') as HTMLInputElement | null;
     if (productInput) {

@@ -47,6 +47,13 @@ for (const item of [
     categoryName: "CONJUNTOS RESIDENCIALES",
     city: "BOGOTA",
   },
+  {
+    id: 285,
+    name: "LA PRADERA CLUB RESIDENCIAL PH",
+    categoryId: 7,
+    categoryName: "CONJUNTOS RESIDENCIALES",
+    city: "BOGOTA",
+  },
 ] satisfies SearchHit[]) {
   if (!catalogByName.has(normalize(item.name))) catalogByName.set(normalize(item.name), item);
 }

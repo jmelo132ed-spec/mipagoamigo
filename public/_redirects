@@ -1,0 +1,5 @@
+# Render / Netlify-style: URLs sin barra final
+/pagos /pagos/ 301
+/productos /productos/ 301
+/que-es /que-es/ 301
+/preguntas-frecuentes /preguntas-frecuentes/ 301

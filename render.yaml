@@ -1,0 +1,13 @@
+# Blueprint Render: https://render.com/docs/blueprint-spec
+# Conecta el repo en Render → New → Blueprint y usa este archivo.
+
+services:
+  - type: web
+    name: mipagoamigo
+    runtime: static
+    branch: main
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22.12.0"

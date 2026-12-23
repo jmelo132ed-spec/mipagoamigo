@@ -34,4 +34,10 @@ npm run preview
 
 ## Stack
 
-Astro, TypeScript y Tailwind CSS. Tipografías Aller y Arial locales en `public/fonts/`. Imágenes del portal original en `public/images/`.
+Astro, TypeScript y Tailwind CSS.
+
+## Puente Telegram (aparte)
+
+En `telegram-bridge/` hay un servicio Node independiente para enviar y recibir mensajes por Bot API (HTTP en el puerto 4392). No está conectado a este sitio. Ver `telegram-bridge/README.md`.
+
+Tipografías Aller y Arial locales en `public/fonts/`. Imágenes del portal original en `public/images/`.

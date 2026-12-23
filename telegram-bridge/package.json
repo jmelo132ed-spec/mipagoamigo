@@ -1,0 +1,22 @@
+{
+  "name": "telegram-bridge",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Puente HTTP ↔ Telegram Bot API (envío y recepción), independiente del sitio mipagoamigo.",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsc -p tsconfig.json",
+    "poll-once": "tsx src/cli/poll-once.ts",
+    "send": "tsx src/cli/send.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
